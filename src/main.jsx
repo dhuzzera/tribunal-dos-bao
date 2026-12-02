@@ -115,7 +115,7 @@ function Dashboard({ onSignOut, email }) {
             <div className="eyebrow"><span /> DOCUMENTO OFICIAL Nº 001/2026</div>
             <h1>A verdade sempre<br /><em>aparece no grupo.</em></h1>
             <p>Bem-vindo ao Tribunal dos Bão. Aqui, as histórias são registradas, as provas são preservadas e ninguém está acima da zoeira.</p>
-            <a className="hero-link" href="#arquivos">EXPLORAR OS ARQUIVOS <ArrowUpRight size={16} /></a>
+            <button className="hero-link" type="button" onClick={() => setActiveArea('grupos')}>EXPLORAR OS ARQUIVOS <ArrowUpRight size={16} /></button>
           </div>
           <div className="hero-stamp">
             <div className="stamp-ring">
@@ -258,7 +258,7 @@ function Dashboard({ onSignOut, email }) {
             <p>Os dossiês e rankings serão construídos a partir das mensagens originais. Nenhuma fala, data ou acontecimento será inventado. O acesso público só será liberado depois da revisão de privacidade.</p>
           </div>
         </section>}
-        {activeArea !== 'inicio' && <footer className="area-footer"><span>© 2026 TRIBUNAL DOS BÃO</span><span>FEITO COM RESPEITO — E UM POUCO DE DEBOCHE.</span></footer>
+        {activeArea !== 'inicio' && <footer className="area-footer"><span>© 2026 TRIBUNAL DOS BÃO</span><span>FEITO COM RESPEITO — E UM POUCO DE DEBOCHE.</span></footer>}
       </main>
     </div>
   );
