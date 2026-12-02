@@ -2,7 +2,7 @@ import React from 'react';
 import { supabase } from '../lib/supabase';
 import { optimizePhoto, sha256File, formatBytes } from '../lib/media-optimizer';
 import ArchiveImporter from './ArchiveImporter';
-import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, Tags } from 'lucide-react';
+import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, Tags, CheckSquare, Square, Users, Save } from 'lucide-react';
 
 const BUCKET = 'tribunal-gallery';
 const MAX_UPLOAD = 50 * 1024 * 1024;
@@ -13,43 +13,52 @@ export default function Gallery({ isAdmin, memberId = null }) {
   const [groups, setGroups] = React.useState([]);
   const [filter, setFilter] = React.useState('approved');
   const [groupId, setGroupId] = React.useState('');
-  const [selectedMember, setSelectedMember] = React.useState('');
   const [files, setFiles] = React.useState([]);
   const [caption, setCaption] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [message, setMessage] = React.useState('');
   const [error, setError] = React.useState('');
+  const [selectedAssets, setSelectedAssets] = React.useState([]);
+  const [bulkMembers, setBulkMembers] = React.useState([]);
+  const [tagDrafts, setTagDrafts] = React.useState({});
 
   async function load() {
     setLoading(true); setError('');
     try {
-      const [assetResult, memberResult, groupResult] = await Promise.all([
+      const [assetResult, memberResult, groupResult, tagResult] = await Promise.all([
         supabase.from('gallery_assets')
           .select('id,group_id,storage_path,thumbnail_path,original_filename,media_kind,mime_type,file_size_bytes,width,height,caption,taken_at,status,created_at,content_sha256')
           .eq('status', isAdmin && filter === 'pending' ? 'pending' : 'approved')
           .order('created_at', { ascending: false }).limit(250),
         supabase.from('members').select('id,display_name').order('display_name'),
         supabase.from('chat_groups').select('id,name').order('name'),
+        supabase.from('gallery_asset_people').select('asset_id,member_id,status'),
       ]);
       if (assetResult.error) throw assetResult.error;
       if (memberResult.error) throw memberResult.error;
       if (groupResult.error) throw groupResult.error;
+      if (tagResult.error) throw tagResult.error;
       let rows = assetResult.data || [];
       if (memberId) {
-        const { data: links, error: linkError } = await supabase.from('gallery_asset_people').select('asset_id').eq('member_id', memberId).eq('status', 'approved');
-        if (linkError) throw linkError;
-        const ids = new Set((links || []).map((link) => link.asset_id));
+        const links = (tagResult.data || []).filter((link) => link.member_id === memberId && link.status === 'approved');
+        const ids = new Set(links.map((link) => link.asset_id));
         rows = rows.filter((row) => ids.has(row.id));
       }
+      const tagsByAsset = new Map();
+      (tagResult.data || []).forEach((link) => {
+        if (!tagsByAsset.has(link.asset_id)) tagsByAsset.set(link.asset_id, []);
+        tagsByAsset.get(link.asset_id).push(link);
+      });
       const withUrls = await Promise.all(rows.map(async (row) => {
         const paths = [row.thumbnail_path || row.storage_path, row.storage_path].filter(Boolean);
         const signed = await Promise.all(paths.map((path) => supabase.storage.from(BUCKET).createSignedUrl(path, 3600)));
-        return { ...row, previewUrl: signed[0]?.data?.signedUrl || '', mediaUrl: signed.at(-1)?.data?.signedUrl || '' };
+        return { ...row, people: tagsByAsset.get(row.id) || [], previewUrl: signed[0]?.data?.signedUrl || '', mediaUrl: signed.at(-1)?.data?.signedUrl || '' };
       }));
       setAssets(withUrls);
       setMembers(memberResult.data || []);
       setGroups(groupResult.data || []);
+      setSelectedAssets((old) => old.filter((id) => withUrls.some((asset) => asset.id === id)));
     } catch (e) { setError(e.message || 'Não foi possível carregar a galeria.'); }
     finally { setLoading(false); }
   }
@@ -69,25 +78,19 @@ export default function Gallery({ isAdmin, memberId = null }) {
         const { data: duplicate, error: duplicateError } = await supabase.from('gallery_assets').select('id').eq('content_sha256', hash).limit(1);
         if (duplicateError) throw duplicateError;
         if (duplicate?.length) continue;
-
         const optimized = mediaKind === 'image' ? await optimizePhoto(file) : {
           main: file, thumbnail: null, contentType: file.type, extension: file.name.split('.').pop()?.toLowerCase() || 'mp4',
-          width: null, height: null, originalBytes: file.size, optimizedBytes: file.size,
+          width: null, height: null,
         };
         const id = crypto.randomUUID();
         const storagePath = `gallery/${id}.${optimized.extension}`;
-        const { error: uploadError } = await supabase.storage.from(BUCKET).upload(storagePath, optimized.main, {
-          contentType: optimized.contentType, upsert: false,
-        });
+        const { error: uploadError } = await supabase.storage.from(BUCKET).upload(storagePath, optimized.main, { contentType: optimized.contentType, upsert: false });
         if (uploadError) throw uploadError;
         let thumbnailPath = null;
         if (optimized.thumbnail) {
           thumbnailPath = `thumbnails/${id}.webp`;
           const { error: thumbError } = await supabase.storage.from(BUCKET).upload(thumbnailPath, optimized.thumbnail, { contentType: 'image/webp', upsert: false });
-          if (thumbError) {
-            await supabase.storage.from(BUCKET).remove([storagePath]);
-            throw thumbError;
-          }
+          if (thumbError) { await supabase.storage.from(BUCKET).remove([storagePath]); throw thumbError; }
         }
         const { data: userData } = await supabase.auth.getUser();
         const { error: insertError } = await supabase.from('gallery_assets').insert({
@@ -103,35 +106,60 @@ export default function Gallery({ isAdmin, memberId = null }) {
         }
         uploaded++;
       }
-      setMessage(uploaded ? `${uploaded} arquivo(s) enviado(s) para revisão. Obrigado pela contribuição!` : 'Todos os arquivos selecionados já estavam no acervo.');
+      setMessage(uploaded ? `${uploaded} arquivo(s) enviado(s) para revisão.` : 'Todos os arquivos selecionados já estavam no acervo.');
       setFiles([]); setCaption(''); await load();
     } catch (e) { setError(e.message || 'Falha no envio.'); }
     finally { setBusy(false); }
   }
 
-  async function moderate(asset, status) {
-    setError('');
+  async function moderateMany(status, ids = selectedAssets) {
+    if (!ids.length) return;
+    setBusy(true); setError('');
     const { error: updateError } = await supabase.from('gallery_assets').update({
       status, approved_at: status === 'approved' ? new Date().toISOString() : null,
-    }).eq('id', asset.id);
+    }).in('id', ids);
     if (updateError) setError(updateError.message);
-    else await load();
+    else { setMessage(`${ids.length} arquivo(s) ${status === 'approved' ? 'aprovado(s)' : 'rejeitado(s)'}.`); setSelectedAssets([]); await load(); }
+    setBusy(false);
   }
 
-  async function tagAsset(asset) {
-    if (!selectedMember) return;
-    const { data: userData } = await supabase.auth.getUser();
-    const { error: tagError } = await supabase.from('gallery_asset_people').insert({
-      asset_id: asset.id, member_id: selectedMember, tagged_by: userData.user.id,
-      status: 'pending',
-    });
-    if (tagError) setError(tagError.message);
-    else { setMessage(isAdmin ? 'Pessoa associada ao registro.' : 'Marcação enviada para confirmação.'); setSelectedMember(''); }
+  async function saveTags(assetIds, memberIds) {
+    if (!assetIds.length || !memberIds.length) return;
+    setBusy(true); setError('');
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      const rows = assetIds.flatMap((asset_id) => memberIds.map((member_id) => ({
+        asset_id, member_id, tagged_by: userData.user.id, status: 'pending',
+      })));
+      for (let i = 0; i < rows.length; i += 500) {
+        const { error: insertError } = await supabase.from('gallery_asset_people').upsert(rows.slice(i, i + 500), {
+          onConflict: 'asset_id,member_id', ignoreDuplicates: true,
+        });
+        if (insertError) throw insertError;
+      }
+      if (isAdmin) {
+        const { error: approveError } = await supabase.from('gallery_asset_people').update({
+          status: 'approved', approved_at: new Date().toISOString(),
+        }).in('asset_id', assetIds).in('member_id', memberIds);
+        if (approveError) throw approveError;
+      }
+      setMessage(`${memberIds.length} participante(s) associado(s) a ${assetIds.length} arquivo(s). ${isAdmin ? 'Associações confirmadas.' : 'Marcações aguardam confirmação.'}`);
+      setBulkMembers([]);
+      setTagDrafts({});
+      await load();
+    } catch (e) { setError(e.message || 'Não foi possível salvar as marcações.'); }
+    finally { setBusy(false); }
   }
+
+  function toggleValue(list, value) {
+    return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+  }
+
+  const allVisibleSelected = assets.length > 0 && assets.every((asset) => selectedAssets.includes(asset.id));
 
   return <section className="gallery-area">
     <div className="section-heading"><div><div className="eyebrow">04 / ARQUIVO FOTOGRÁFICO</div><h2>{memberId ? 'Aparições documentadas' : 'Galeria dos Bão'}</h2></div><span className="coming">ACERVO MODERADO</span></div>
-    {!memberId && <p className="section-intro">Fotos e vídeos enviados pelo grupo. Imagens são otimizadas no navegador antes do upload; vídeos originais são preservados nesta etapa.</p>}
+    {!memberId && <p className="section-intro">Fotos e vídeos enviados pelo grupo. Imagens são otimizadas no navegador antes do upload; cada registro pode ter vários participantes associados.</p>}
     {isAdmin && !memberId && <ArchiveImporter onImported={load} />}
     <div className="gallery-upload">
       <div className="gallery-upload-head"><ImagePlus size={22}/><div><strong>Contribuir com o arquivo</strong><small>Até 50 MB por arquivo · fotos e vídeos · publicação após aprovação</small></div></div>
@@ -143,18 +171,33 @@ export default function Gallery({ isAdmin, memberId = null }) {
         <button type="button" className="import-submit" disabled={busy || !files.length} onClick={uploadFiles}>{busy ? <LoaderCircle className="spin" size={15}/> : <Upload size={15}/>} ENVIAR PARA REVISÃO</button>
       </div>
     </div>
-    {isAdmin && <div className="gallery-filters"><button className={filter==='approved'?'active':''} onClick={()=>setFilter('approved')}>Publicadas</button><button className={filter==='pending'?'active':''} onClick={()=>setFilter('pending')}>Pendentes</button></div>}
+    {isAdmin && <div className="gallery-filters"><button className={filter==='approved'?'active':''} onClick={()=>{setFilter('approved');setSelectedAssets([]);}}>Publicadas</button><button className={filter==='pending'?'active':''} onClick={()=>{setFilter('pending');setSelectedAssets([]);}}>Pendentes</button></div>}
     {message && <p className="import-success"><CheckCircle2 size={16}/>{message}</p>}
     {error && <p className="import-error">{error}</p>}
+    {isAdmin && filter === 'pending' && assets.length > 0 && <div className="gallery-bulk-panel">
+      <div className="gallery-bulk-top"><strong><Users size={17}/> TRIAGEM EM LOTE</strong><span>{selectedAssets.length} de {assets.length} selecionados</span><button type="button" onClick={() => setSelectedAssets(allVisibleSelected ? [] : assets.map((asset) => asset.id))}>{allVisibleSelected ? 'LIMPAR SELEÇÃO' : 'SELECIONAR TODOS'}</button></div>
+      <div className="gallery-bulk-tags"><div><b>Associar participantes aos arquivos selecionados</b><small>Uma foto pode ter vários integrantes. Cada associação fica registrada individualmente.</small></div>
+        <div className="gallery-member-checks">{members.map((m) => <label key={m.id}><input type="checkbox" checked={bulkMembers.includes(m.id)} onChange={() => setBulkMembers((old) => toggleValue(old, m.id))}/>{m.display_name}</label>)}</div>
+        <button type="button" className="import-submit" disabled={busy || !selectedAssets.length || !bulkMembers.length} onClick={() => saveTags(selectedAssets, bulkMembers)}><Tags size={15}/> APLICAR MARCAÇÕES NOS SELECIONADOS</button>
+      </div>
+      <div className="gallery-bulk-actions"><button type="button" disabled={busy || !selectedAssets.length} onClick={() => moderateMany('approved')}><CheckCircle2 size={15}/> APROVAR SELECIONADOS</button><button type="button" disabled={busy || !selectedAssets.length} onClick={() => moderateMany('rejected')}><XCircle size={15}/> REJEITAR SELECIONADOS</button></div>
+    </div>}
     {loading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> CARREGANDO FOTOGRAFIAS...</div> : assets.length === 0 ? <div className="empty-state"><Images size={20}/> Ainda não há arquivos nesta seção.</div> :
-      <div className="gallery-grid">{assets.map((asset) => <article className="gallery-card" key={asset.id}>
-        <a href={asset.mediaUrl} target="_blank" rel="noreferrer" className="gallery-media">
-          {asset.media_kind === 'image' ? <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/> : <div className="gallery-video"><Film size={36}/><span>VÍDEO</span></div>}
-        </a>
-        <div className="gallery-card-info"><strong>{asset.caption || asset.original_filename}</strong><small>{asset.media_kind.toUpperCase()} · {formatBytes(asset.file_size_bytes)} · {new Date(asset.created_at).toLocaleDateString('pt-BR')}</small>
-          <div className="gallery-tag-row"><select value={selectedMember} onChange={(e)=>setSelectedMember(e.target.value)}><option value="">Associar pessoa...</option>{members.map((m)=><option key={m.id} value={m.id}>{m.display_name}</option>)}</select><button type="button" title="Marcar participante" onClick={()=>tagAsset(asset)} disabled={!selectedMember}><Tags size={15}/></button></div>
-          {isAdmin && filter==='pending' && <div className="gallery-moderation"><button type="button" onClick={()=>moderate(asset,'approved')}><CheckCircle2 size={15}/> APROVAR</button><button type="button" onClick={()=>moderate(asset,'rejected')}><XCircle size={15}/> REJEITAR</button></div>}
-        </div>
-      </article>)}</div>}
+      <div className="gallery-grid">{assets.map((asset) => {
+        const approvedPeople = asset.people.filter((p) => p.status === 'approved').map((p) => p.member_id);
+        const pendingPeople = asset.people.filter((p) => p.status === 'pending').map((p) => p.member_id);
+        const draft = tagDrafts[asset.id] ?? [...new Set([...approvedPeople, ...pendingPeople])];
+        return <article className="gallery-card" key={asset.id}>
+          {isAdmin && filter === 'pending' && <label className="gallery-select-card"><input type="checkbox" checked={selectedAssets.includes(asset.id)} onChange={() => setSelectedAssets((old) => toggleValue(old, asset.id))}/> SELECIONAR PARA LOTE</label>}
+          <a href={asset.mediaUrl} target="_blank" rel="noreferrer" className="gallery-media">
+            {asset.media_kind === 'image' ? <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/> : <div className="gallery-video"><Film size={36}/><span>VÍDEO</span></div>}
+          </a>
+          <div className="gallery-card-info"><strong>{asset.caption || asset.original_filename}</strong><small>{asset.media_kind.toUpperCase()} · {formatBytes(asset.file_size_bytes)} · {new Date(asset.created_at).toLocaleDateString('pt-BR')}</small>
+            {isAdmin && <div className="gallery-individual-tags"><b><Tags size={14}/> QUEM APARECE NESTA FOTO?</b><div className="gallery-member-checks">{members.map((m) => <label key={m.id}><input type="checkbox" checked={draft.includes(m.id)} onChange={() => setTagDrafts((old) => ({...old,[asset.id]:toggleValue(draft,m.id)}))}/>{m.display_name}</label>)}</div><button type="button" className="gallery-save-tags" disabled={busy || !draft.length} onClick={() => saveTags([asset.id],draft)}><Save size={14}/> SALVAR PARTICIPANTES</button></div>}
+            {!isAdmin && asset.people.filter((p) => p.status === 'approved').length > 0 && <small>Participantes associados: {asset.people.filter((p) => p.status === 'approved').map((p) => members.find((m) => m.id === p.member_id)?.display_name).filter(Boolean).join(', ')}</small>}
+            {isAdmin && filter==='pending' && <div className="gallery-moderation"><button type="button" onClick={()=>moderateMany('approved',[asset.id])}><CheckCircle2 size={15}/> APROVAR</button><button type="button" onClick={()=>moderateMany('rejected',[asset.id])}><XCircle size={15}/> REJEITAR</button></div>}
+          </div>
+        </article>;
+      })}</div>}
   </section>;
 }
