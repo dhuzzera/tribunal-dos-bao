@@ -76,6 +76,55 @@ export async function optimizePhoto(file) {
   }
 }
 
+
+export async function createVideoThumbnail(file) {
+  if (!(file instanceof File) || !file.type.startsWith('video/')) return null;
+  const objectUrl = URL.createObjectURL(file);
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  video.src = objectUrl;
+  try {
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Tempo esgotado ao carregar vídeo.')), 15000);
+      video.onloadedmetadata = () => { clearTimeout(timeout); resolve(); };
+      video.onerror = () => { clearTimeout(timeout); reject(new Error('Não foi possível ler este vídeo.')); };
+    });
+    const targetTime = Number.isFinite(video.duration) && video.duration > 0 ? Math.min(1, video.duration / 2) : 0;
+    if (targetTime > 0) {
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('Tempo esgotado ao capturar quadro.')), 10000);
+        video.onseeked = () => { clearTimeout(timeout); resolve(); };
+        video.onerror = () => { clearTimeout(timeout); reject(new Error('Falha ao posicionar vídeo.')); };
+        video.currentTime = targetTime;
+      });
+    } else {
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('Tempo esgotado ao carregar quadro.')), 10000);
+        video.onloadeddata = () => { clearTimeout(timeout); resolve(); };
+        video.onerror = () => { clearTimeout(timeout); reject(new Error('Falha ao carregar quadro.')); };
+      });
+    }
+    const width = video.videoWidth;
+    const height = video.videoHeight;
+    if (!width || !height) throw new Error('Vídeo sem dimensões válidas.');
+    const ratio = Math.min(1, THUMB_EDGE / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * ratio));
+    canvas.height = Math.max(1, Math.round(height * ratio));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas 2D indisponível.');
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    return { thumbnail: await canvasBlob(canvas, 'image/webp', THUMB_QUALITY), width, height };
+  } finally {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export async function sha256File(file) {
   const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
