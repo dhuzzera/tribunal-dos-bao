@@ -15,6 +15,7 @@ const number = (value) => new Intl.NumberFormat('pt-BR').format(value ?? 0);
 function Dashboard({ onSignOut, email }) {
   const [data, setData] = React.useState({
     groups: [],
+    dossiers: [],
     stats: { messages: 0, groups: 0, members: 0, dossiers: 0 },
   });
   const [loading, setLoading] = React.useState(true);
@@ -27,16 +28,17 @@ function Dashboard({ onSignOut, email }) {
     setDataError('');
 
     try {
-      const [groupsResult, messagesResult, membersResult, dossiersResult] = await Promise.all([
+      const [groupsResult, messagesResult, membersResult, dossiersCountResult, dossiersListResult] = await Promise.all([
         supabase.from('chat_groups')
           .select('id,name,description,source_file_name,imported_at')
           .order('name'),
         supabase.from('messages').select('id', { count: 'exact', head: true }),
         supabase.from('members').select('id', { count: 'exact', head: true }),
         supabase.from('dossiers').select('id', { count: 'exact', head: true }),
+        supabase.from('dossiers').select('id,title,summary,is_published,members(display_name)').order('title'),
       ]);
 
-      const failed = [groupsResult, messagesResult, membersResult, dossiersResult]
+      const failed = [groupsResult, messagesResult, membersResult, dossiersCountResult, dossiersListResult]
         .find((result) => result.error);
       if (failed?.error) throw failed.error;
 
@@ -51,11 +53,12 @@ function Dashboard({ onSignOut, email }) {
 
       setData({
         groups,
+        dossiers: dossiersListResult.data ?? [],
         stats: {
           messages: messagesResult.count ?? 0,
           groups: groups.length,
           members: membersResult.count ?? 0,
-          dossiers: dossiersResult.count ?? 0,
+          dossiers: dossiersCountResult.count ?? 0,
         },
       });
     } catch (error) {
@@ -81,6 +84,7 @@ function Dashboard({ onSignOut, email }) {
         <nav>
           <a className="active" href="#inicio"><FolderOpen size={17} /> Visão geral</a>
           <a href="#arquivos"><Users size={17} /> Grupos</a>
+          <a href="#dossies"><FolderOpen size={17} /> Dossiês</a>
           <a href="#ranking"><Trophy size={17} /> Rankings</a>
           <a href="#regras"><Shield size={17} /> Regras do arquivo</a>
         </nav>
@@ -176,9 +180,40 @@ function Dashboard({ onSignOut, email }) {
 
         <Importer onImported={() => loadDashboard({ silent: true })} />
 
+        
+        <section id="dossies" className="section">
+          <div className="section-heading">
+            <div><div className="eyebrow">02 / REGISTROS INDIVIDUAIS</div><h2>Dossiês dos participantes</h2></div>
+            <span className="coming">RASCUNHOS PRIVADOS</span>
+          </div>
+          <p className="section-intro">Os registros abaixo começam com estatísticas verificáveis do arquivo. Nenhum veredito foi atribuído e nenhum dossiê está publicado.</p>
+          {loading ? (
+            <div className="empty-state"><LoaderCircle className="spin" size={20} /> ORGANIZANDO OS DOSSIÊS...</div>
+          ) : data.dossiers.length === 0 ? (
+            <div className="empty-state">Nenhum dossiê cadastrado.</div>
+          ) : (
+            <div className="group-grid dossier-grid">
+              {data.dossiers.map((dossier) => (
+                <article className="group-card dossier-card" key={dossier.id}>
+                  <div className="group-top">
+                    <span className="file-icon"><FolderOpen size={20} /></span>
+                    <span className="file-type">ACESSO ADMINISTRATIVO</span>
+                  </div>
+                  <h3>{dossier.members?.display_name || dossier.title.replace('Dossiê — ', '')}</h3>
+                  <p>{dossier.summary}</p>
+                  <div className="group-footer">
+                    <span><Shield size={14} /> Veredito pendente</span>
+                    <span className="soon">NÃO PUBLICADO</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
         <section id="ranking" className="section ranking-section">
           <div className="section-heading">
-            <div><div className="eyebrow">02 / QUADRO DE HONRA (OU NÃO)</div><h2>O ranking dos Bão</h2></div>
+            <div><div className="eyebrow">03 / QUADRO DE HONRA (OU NÃO)</div><h2>O ranking dos Bão</h2></div>
             <span className="coming">EM CONSTRUÇÃO</span>
           </div>
           <div className="rank-list">
