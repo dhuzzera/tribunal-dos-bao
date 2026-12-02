@@ -1,4 +1,3 @@
-import heic2any from 'heic2any';
 
 const MAX_EDGE = 2048;
 const THUMB_EDGE = 480;
@@ -39,6 +38,7 @@ export async function optimizePhoto(file) {
   const isHeic = ['heic', 'heif'].includes(extension) || ['image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence'].includes(file.type.toLowerCase());
   try {
     if (isHeic) {
+      const { default: heic2any } = await import('heic2any');
       const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.94 });
       source = Array.isArray(converted) ? converted[0] : converted;
     }
