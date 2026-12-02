@@ -8,9 +8,9 @@ import {
   LayoutDashboard, FileStack
 } from 'lucide-react';
 import { supabase, supabaseConfigError } from './lib/supabase';
-import Importer from './components/Importer';
-import Gallery from './components/Gallery';
-import BreakingNews from './components/BreakingNews';
+const Importer = React.lazy(() => import('./components/Importer'));
+const Gallery = React.lazy(() => import('./components/Gallery'));
+const BreakingNews = React.lazy(() => import('./components/BreakingNews'));
 import './styles.css';
 
 const ADMIN_EMAIL = 'du1000bauer@gmail.com';
@@ -589,4 +589,4 @@ function App() {
   return <LoginScreen onLogin={handleLogin} busy={busy} error={error} />;
 }
 
-createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
+createRoot(document.getElementById('root')).render(<React.StrictMode><React.Suspense fallback={<main className="auth-shell"><div className="auth-loading"><LoaderCircle className="spin" size={24}/> CARREGANDO SETOR...</div></main>}><App /></React.Suspense></React.StrictMode>);
