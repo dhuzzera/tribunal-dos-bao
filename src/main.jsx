@@ -27,6 +27,8 @@ function Dashboard({ onSignOut, email, isAdmin }) {
   const [profileData, setProfileData] = React.useState({ evidence: [], messages: [] });
   const [profileLoading, setProfileLoading] = React.useState(false);
   const [profileError, setProfileError] = React.useState('');
+  const [dossierSearch, setDossierSearch] = React.useState('');
+  const [profileTab, setProfileTab] = React.useState('evidencias');
 
   async function loadDashboard({ silent = false } = {}) {
     if (silent) setRefreshing(true);
@@ -205,28 +207,50 @@ function Dashboard({ onSignOut, email, isAdmin }) {
 
         
         {activeArea === 'dossies' && <section id="dossies" className="section area-page">
+          <div className="dossier-masthead">
+            <div className="eyebrow">EDIÇÃO ESPECIAL · ARQUIVO DOS BÃO</div>
+            <h2>O QUE DIZEM<br/><em>OS AUTOS?</em></h2>
+            <p>Perfis, registros e histórias preservadas do nosso grupo. A zoeira é editorial; os dados são do acervo.</p>
+            <div className="masthead-meta"><span>15 PARTICIPANTES OFICIAIS</span><span>ARQUIVO EM REVISÃO</span></div>
+          </div>
           <div className="section-heading">
             <div><div className="eyebrow">02 / REGISTROS INDIVIDUAIS</div><h2>Dossiês dos participantes</h2></div>
             <span className="coming">RASCUNHOS PRIVADOS</span>
           </div>
           {!selectedDossier ? <>
-            <p className="section-intro">Abra um dossiê para consultar as evidências selecionadas e as 50 mensagens mais recentes vinculadas ao participante.</p>
+            <p className="section-intro">Abra uma ficha para ler evidências selecionadas e consultar as 50 mensagens mais recentes vinculadas ao participante.</p>
+            <label className="dossier-search"><Search size={18}/><input value={dossierSearch} onChange={(event) => setDossierSearch(event.target.value)} placeholder="Buscar participante no arquivo..." /></label>
             {loading ? <div className="empty-state"><LoaderCircle className="spin" size={20} /> ORGANIZANDO OS DOSSIÊS...</div> : data.dossiers.length === 0 ? <div className="empty-state">Nenhum dossiê cadastrado.</div> :
-              <div className="group-grid dossier-grid">{data.dossiers.map((dossier) => <button className="group-card dossier-card dossier-open" key={dossier.id} type="button" onClick={() => openDossier(dossier)}>
+              <div className="group-grid dossier-grid">{data.dossiers.filter((dossier) => (dossier.members?.display_name || dossier.title).toLowerCase().includes(dossierSearch.toLowerCase())).map((dossier, index) => <button className="group-card dossier-card dossier-open" key={dossier.id} type="button" onClick={() => openDossier(dossier)}>
+                <div className="dossier-card-art" style={{backgroundImage: `linear-gradient(180deg,transparent,#100d10dd),url(https://images.unsplash.com/photo-${['1518709268805-4e9042af9f23','1518837695005-2083093ee35b','1519681393784-d120267933ba','1470770841072-f978cf4d019e'][index % 4]}?auto=format&fit=crop&w=900&q=80)`}}><span>ARQUIVO Nº {String(index + 1).padStart(3,'0')}</span><FolderOpen size={25}/></div>
                 <div className="group-top"><span className="file-icon"><FolderOpen size={20} /></span><span className="file-type">ABRIR DOSSIÊ <ArrowUpRight size={13} /></span></div>
                 <h3>{dossier.members?.display_name || dossier.title.replace("Dossiê — ", "")}</h3><p>{dossier.summary || "Registro individual do acervo."}</p>
                 <div className="group-footer"><span><Shield size={14} /> Veredito pendente</span><span className="soon">{dossier.is_published ? "PUBLICADO" : "RASCUNHO"}</span></div>
               </button>)}</div>}
           </> : <>
-            <button className="profile-back" type="button" onClick={() => setSelectedDossier(null)}>← VOLTAR AOS DOSSIÊS</button>
-            <div className="profile-heading"><div className="eyebrow">DOSSIÊ INDIVIDUAL / REGISTRO DO PARTICIPANTE</div><h2>{selectedDossier.members?.display_name || selectedDossier.title}</h2><p>{selectedDossier.summary || "Ainda não há resumo editorial neste dossiê."}</p><span className="coming">{selectedDossier.is_published ? "PUBLICADO" : "ACERVO PRIVADO"}</span></div>
+            <button className="profile-back" type="button" onClick={() => {setSelectedDossier(null);setProfileTab('evidencias');}}>← VOLTAR À EDIÇÃO</button>
+            <div className="profile-cover">
+              <div className="profile-cover-image" style={{backgroundImage:`linear-gradient(90deg,#100d10 0%,#100d10aa 55%,transparent),url(https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=85)`}}/>
+              <div className="profile-cover-copy"><div className="eyebrow">DOSSIÊ INDIVIDUAL · REGISTRO DO PARTICIPANTE</div><div className="profile-kicker">ARQUIVO ESPECIAL</div><h2>{selectedDossier.members?.display_name || selectedDossier.title}</h2><p>{selectedDossier.summary?.split('\n')[0] || "Um perfil em construção a partir dos registros do grupo."}</p><span className="coming">{selectedDossier.is_published ? "PUBLICADO" : "ACERVO PRIVADO"}</span></div>
+              <div className="profile-cover-number">Nº<br/>{selectedDossier.id.slice(0,4).toUpperCase()}</div>
+            </div>
+            <div className="profile-tabs" role="tablist" aria-label="Seções do dossiê">
+              <button className={profileTab==='evidencias'?'active':''} onClick={()=>setProfileTab('evidencias')} type="button">Evidências <span>{profileData.evidence.length}</span></button>
+              <button className={profileTab==='mensagens'?'active':''} onClick={()=>setProfileTab('mensagens')} type="button">Histórico <span>{profileData.messages.length}</span></button>
+              <button className={profileTab==='ficha'?'active':''} onClick={()=>setProfileTab('ficha')} type="button">Ficha editorial</button>
+            </div>
             {profileError && <div className="data-alert" role="alert"><strong>Falha ao carregar o perfil.</strong><span>{profileError}</span></div>}
             {profileLoading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> CARREGANDO HISTÓRICO...</div> : <>
-              <div className="profile-section"><div className="section-heading"><div><div className="eyebrow">01 / PROVAS SELECIONADAS</div><h2>Evidências do dossiê</h2></div><span className="coming">{profileData.evidence.length} REGISTROS</span></div>
+              <div className={`profile-section ${profileTab==='evidencias'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">01 / PROVAS SELECIONADAS</div><h2>Evidências do dossiê</h2></div><span className="coming">{profileData.evidence.length} REGISTROS</span></div>
                 {profileData.evidence.length ? <div className="evidence-list">{profileData.evidence.map((item) => <article className="evidence-card" key={item.id}><blockquote>“{item.quote || item.messages?.body || "Registro sem transcrição textual."}”</blockquote>{item.commentary && <p>{item.commentary}</p>}<small>{item.messages?.sent_at ? new Date(item.messages.sent_at).toLocaleString("pt-BR") : "Data não informada"} · {item.messages?.chat_groups?.name || "Grupo não identificado"}</small></article>)}</div> : <div className="empty-state">Nenhuma evidência selecionada para este dossiê ainda.</div>}
               </div>
-              <div className="profile-section"><div className="section-heading"><div><div className="eyebrow">02 / HISTÓRICO DO WHATSAPP</div><h2>Mensagens recentes</h2></div><span className="coming">ATÉ 50 MENSAGENS</span></div>
+              <div className={`profile-section ${profileTab==='mensagens'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">02 / HISTÓRICO DO WHATSAPP</div><h2>Mensagens recentes</h2></div><span className="coming">ATÉ 50 MENSAGENS</span></div>
                 {profileData.messages.length ? <div className="message-history">{profileData.messages.map((message) => <article className="message-row" key={message.id}><div className="message-meta"><strong>{message.sender_name_original}</strong><span>{new Date(message.sent_at).toLocaleString("pt-BR")} · {message.chat_groups?.name || "Grupo"}</span></div><p>{message.body}</p>{message.message_type !== "text" && <small className="message-type">{message.message_type.toUpperCase()}</small>}</article>)}</div> : <div className="empty-state">Nenhuma mensagem vinculada a este participante.</div>}
+              </div>
+              <div className={`profile-section editorial-sheet ${profileTab==='ficha'?'tab-visible':'tab-hidden'}`}>
+                <div className="eyebrow">03 / NOTA DA REDAÇÃO</div><h2>O arquivo ainda está sendo apurado.</h2>
+                <p>Esta ficha reúne somente informações que podem ser conferidas no histórico exportado. Os números descrevem atividade no grupo, não personalidade ou caráter.</p>
+                <div className="editorial-facts"><span><b>{profileData.evidence.length}</b> evidências selecionadas</span><span><b>{profileData.messages.length}</b> mensagens recentes carregadas</span><span><b>{selectedDossier.is_published?'Sim':'Não'}</b> publicação pública</span></div>
               </div>
             </>}
           </>}
