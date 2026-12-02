@@ -25,7 +25,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
   const [refreshing, setRefreshing] = React.useState(false);
   const [dataError, setDataError] = React.useState('');
   const [selectedDossier, setSelectedDossier] = React.useState(null);
-  const [profileData, setProfileData] = React.useState({ evidence: [], messages: [] });
+  const [profileData, setProfileData] = React.useState({ evidence: [], messages: [], stats: { totalMessages: 0, firstMessageAt: null, lastMessageAt: null } });
   const [profileLoading, setProfileLoading] = React.useState(false);
   const [profileError, setProfileError] = React.useState('');
   const [dossierSearch, setDossierSearch] = React.useState('');
@@ -116,14 +116,26 @@ function Dashboard({ onSignOut, email, isAdmin }) {
   }
 
   async function openDossier(dossier) {
-    setSelectedDossier(dossier); setProfileLoading(true); setProfileError(''); setProfileData({ evidence: [], messages: [] });
+    setSelectedDossier(dossier); setProfileLoading(true); setProfileError(''); setProfileData({ evidence: [], messages: [], stats: { totalMessages: 0, firstMessageAt: null, lastMessageAt: null } });
     try {
-      const [evidenceResult, messagesResult] = await Promise.all([
+      const [evidenceResult, messagesResult, countResult, firstResult, lastResult] = await Promise.all([
         supabase.from('dossier_evidence').select('id,quote,commentary,display_order,created_at,messages(id,body,sender_name_original,sent_at,message_type,chat_groups(name))').eq('dossier_id', dossier.id).order('display_order', { ascending: true }),
         supabase.from('messages').select('id,body,sender_name_original,sent_at,message_type,chat_groups(name)').eq('member_id', dossier.member_id).order('sent_at', { ascending: false }).limit(50),
+        supabase.from('messages').select('id', { count: 'exact', head: true }).eq('member_id', dossier.member_id),
+        supabase.from('messages').select('sent_at').eq('member_id', dossier.member_id).order('sent_at', { ascending: true }).limit(1),
+        supabase.from('messages').select('sent_at').eq('member_id', dossier.member_id).order('sent_at', { ascending: false }).limit(1),
       ]);
-      if (evidenceResult.error) throw evidenceResult.error; if (messagesResult.error) throw messagesResult.error;
-      setProfileData({ evidence: evidenceResult.data || [], messages: messagesResult.data || [] });
+      const failed = [evidenceResult, messagesResult, countResult, firstResult, lastResult].find((result) => result.error);
+      if (failed?.error) throw failed.error;
+      setProfileData({
+        evidence: evidenceResult.data || [],
+        messages: messagesResult.data || [],
+        stats: {
+          totalMessages: countResult.count || 0,
+          firstMessageAt: firstResult.data?.[0]?.sent_at || null,
+          lastMessageAt: lastResult.data?.[0]?.sent_at || null,
+        },
+      });
     } catch (error) { setProfileError(error?.message || 'Não foi possível carregar o histórico deste participante.'); }
     finally { setProfileLoading(false); }
   }
@@ -288,9 +300,16 @@ function Dashboard({ onSignOut, email, isAdmin }) {
               </div>
               <div className={`profile-section ${profileTab==='galeria'?'tab-visible':'tab-hidden'}`}><Gallery isAdmin={isAdmin} memberId={selectedDossier.member_id}/></div>
               <div className={`profile-section editorial-sheet ${profileTab==='ficha'?'tab-visible':'tab-hidden'}`}>
-                <div className="eyebrow">03 / NOTA DA REDAÇÃO</div><h2>O arquivo ainda está sendo apurado.</h2>
-                <p>Esta ficha reúne somente informações que podem ser conferidas no histórico exportado. Os números descrevem atividade no grupo, não personalidade ou caráter.</p>
-                <div className="editorial-facts"><span><b>{profileData.evidence.length}</b> evidências selecionadas</span><span><b>{profileData.messages.length}</b> mensagens recentes carregadas</span><span><b>{selectedDossier.is_published?'Sim':'Não'}</b> publicação pública</span></div>
+                <div className="eyebrow">03 / NOTA DA REDAÇÃO</div><h2>Retrato documental de {selectedDossier.members?.display_name || 'participante'}</h2>
+                <p>Resumo calculado a partir das mensagens importadas e das evidências vinculadas a este dossiê. Os indicadores medem presença no acervo; não definem personalidade, caráter ou comportamento fora dos registros.</p>
+                <div className="editorial-facts">
+                  <span><b>{number(profileData.stats.totalMessages)}</b> mensagens no acervo</span>
+                  <span><b>{number(profileData.evidence.length)}</b> evidências selecionadas</span>
+                  <span><b>{profileData.stats.firstMessageAt ? new Date(profileData.stats.firstMessageAt).toLocaleDateString('pt-BR') : '—'}</b> primeiro registro</span>
+                  <span><b>{profileData.stats.lastMessageAt ? new Date(profileData.stats.lastMessageAt).toLocaleDateString('pt-BR') : '—'}</b> registro mais recente</span>
+                  <span><b>{selectedDossier.is_published ? 'Sim' : 'Não'}</b> publicação pública</span>
+                </div>
+                <div className="editorial-note"><strong>Critério editorial</strong><p>As mensagens exibidas na aba Histórico são as 50 mais recentes. O total acima considera todos os registros associados ao participante no banco de dados.</p></div>
               </div>
             </>}
           </>}
