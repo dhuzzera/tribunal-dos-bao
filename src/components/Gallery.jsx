@@ -122,8 +122,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
     const { data: userData } = await supabase.auth.getUser();
     const { error: tagError } = await supabase.from('gallery_asset_people').insert({
       asset_id: asset.id, member_id: selectedMember, tagged_by: userData.user.id,
-      status: isAdmin ? 'approved' : 'pending',
-      approved_at: isAdmin ? new Date().toISOString() : null,
+      status: 'pending',
     });
     if (tagError) setError(tagError.message);
     else { setMessage(isAdmin ? 'Pessoa associada ao registro.' : 'Marcação enviada para confirmação.'); setSelectedMember(''); }
