@@ -5,6 +5,7 @@ import {
   Gavel, ArrowUpRight, LockKeyhole, LogOut, LoaderCircle, RefreshCw
 } from 'lucide-react';
 import { supabase, supabaseConfigError } from './lib/supabase';
+import Importer from './components/Importer';
 import './styles.css';
 
 const ADMIN_EMAIL = 'du1000bauer@gmail.com';
@@ -172,6 +173,8 @@ function Dashboard({ onSignOut, email }) {
             </div>
           )}
         </section>
+
+        <Importer onImported={() => loadDashboard({ silent: true })} />
 
         <section id="ranking" className="section ranking-section">
           <div className="section-heading">
