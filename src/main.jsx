@@ -10,6 +10,7 @@ import {
 import { supabase, supabaseConfigError } from './lib/supabase';
 import Importer from './components/Importer';
 import Gallery from './components/Gallery';
+import BreakingNews from './components/BreakingNews';
 import './styles.css';
 
 const ADMIN_EMAIL = 'du1000bauer@gmail.com';
@@ -157,6 +158,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
         <div className="side-label"><span>01</span> SETORES DO TRIBUNAL</div>
         <nav aria-label="Setores do tribunal">
           <button className={activeArea === 'inicio' ? 'active' : ''} onClick={() => setActiveArea('inicio')}><LayoutDashboard size={17}/><span>Sala de operações</span><small>01</small></button>
+          <button className={activeArea === 'plantao' ? 'active' : ''} onClick={() => setActiveArea('plantao')}><Radio size={17}/><span>Plantão dos Bão</span><small>AO VIVO</small></button>
           <button className={activeArea === 'grupos' ? 'active' : ''} onClick={() => setActiveArea('grupos')}><Archive size={17}/><span>Arquivos de grupo</span><small>{number(data.stats.groups)}</small></button>
           <button className={activeArea === 'dossies' ? 'active' : ''} onClick={() => setActiveArea('dossies')}><Fingerprint size={17}/><span>Dossiês pessoais</span><small>{number(data.stats.dossiers)}</small></button>
           <button className={activeArea === 'galeria' ? 'active' : ''} onClick={() => setActiveArea('galeria')}><Camera size={17}/><span>Sala de evidências</span><small>04</small></button>
@@ -171,7 +173,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
 
       <main id="inicio" className="main-content">
         <header className="topbar">
-          <div className="topbar-context"><span className="topbar-overline">SEDE · ARQUIVO CENTRAL</span><div className="breadcrumb"><span>TRIBUNAL</span><i>/</i>{({inicio:'SALA DE OPERAÇÕES',grupos:'ARQUIVOS DE GRUPO',dossies:'DOSSIÊS PESSOAIS',galeria:'SALA DE EVIDÊNCIAS',ranking:'PROCURADOS DO MÊS',importacao:'ENTRADA DE PROVAS',regras:'PROTOCOLO INTERNO'})[activeArea]}</div></div>
+          <div className="topbar-context"><span className="topbar-overline">SEDE · ARQUIVO CENTRAL</span><div className="breadcrumb"><span>TRIBUNAL</span><i>/</i>{({inicio:'SALA DE OPERAÇÕES',plantao:'PLANTÃO DOS BÃO',grupos:'ARQUIVOS DE GRUPO',dossies:'DOSSIÊS PESSOAIS',galeria:'SALA DE EVIDÊNCIAS',ranking:'PROCURADOS DO MÊS',importacao:'ENTRADA DE PROVAS',regras:'PROTOCOLO INTERNO'})[activeArea]}</div></div>
           <div className="topbar-right"><span className="secure-status"><i/>{dataError ? 'SINAL INTERROMPIDO' : loading ? 'SINCRONIZANDO' : 'CANAL SEGURO'}</span><span className="session-chip"><span className="session-avatar">{(email || '?').slice(0,1).toUpperCase()}</span><span><b>{isAdmin ? 'ADMINISTRADOR' : 'CONSULTA'}</b><small>{email}</small></span></span><button className="signout-button" type="button" onClick={onSignOut} aria-label="Sair da sessão"><LogOut size={16}/><span>SAIR</span></button></div>
         </header>
 
@@ -220,6 +222,8 @@ function Dashboard({ onSignOut, email, isAdmin }) {
           </div>
           <footer className="dashboard-footer"><span>TRIBUNAL DOS BÃO <i>·</i> ARQUIVO VIVO</span><span>FICÇÃO NA ESTÉTICA. VERDADE NOS REGISTROS.</span></footer>
         </section>}
+
+        {activeArea === 'plantao' && <BreakingNews />}
 
         {activeArea === 'grupos' && <section id="arquivos" className="area-page page-enter">
           <div className="area-masthead dossier-masthead group-masthead"><div className="masthead-sticker"><Archive size={20}/><span>ORIGINAIS<br/>PRESERVADOS</span></div><div className="eyebrow">SETOR 01 · REGISTROS DE ORIGEM</div><h1>Arquivos <em>de grupo</em></h1><p>Fontes originais que deram origem ao arquivo central. Cada conversa permanece vinculada ao seu grupo de origem.</p><div className="masthead-meta"><span>{number(data.stats.groups)} GRUPOS NO ACERVO</span><span>{number(data.stats.messages)} MENSAGENS REGISTRADAS</span></div></div>
