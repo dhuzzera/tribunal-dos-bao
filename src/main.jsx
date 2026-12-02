@@ -1,11 +1,12 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  Scale, Search, Shield, Users, MessageSquare, Trophy, FolderOpen,
+  Scale, Search, Shield, Users, MessageSquare, Trophy, FolderOpen, Images,
   Gavel, ArrowUpRight, LockKeyhole, LogOut, LoaderCircle, RefreshCw
 } from 'lucide-react';
 import { supabase, supabaseConfigError } from './lib/supabase';
 import Importer from './components/Importer';
+import Gallery from './components/Gallery';
 import './styles.css';
 
 const ADMIN_EMAIL = 'du1000bauer@gmail.com';
@@ -107,6 +108,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
           <button className={activeArea === 'inicio' ? 'active' : ''} onClick={() => setActiveArea('inicio')}><FolderOpen size={17} /> Visão geral</button>
           <button className={activeArea === 'grupos' ? 'active' : ''} onClick={() => setActiveArea('grupos')}><Users size={17} /> Grupos</button>
           <button className={activeArea === 'dossies' ? 'active' : ''} onClick={() => setActiveArea('dossies')}><FolderOpen size={17} /> Dossiês</button>
+          <button className={activeArea === 'galeria' ? 'active' : ''} onClick={() => setActiveArea('galeria')}><Images size={17} /> Galeria</button>
           <button className={activeArea === 'ranking' ? 'active' : ''} onClick={() => setActiveArea('ranking')}><Trophy size={17} /> Rankings</button>
           {isAdmin && <button className={activeArea === 'importacao' ? 'active' : ''} onClick={() => setActiveArea('importacao')}><MessageSquare size={17} /> Importação</button>}
           <button className={activeArea === 'regras' ? 'active' : ''} onClick={() => setActiveArea('regras')}><Shield size={17} /> Regras do arquivo</button>
@@ -120,7 +122,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
 
       <main id="inicio" className="main-content">
         <header className="topbar">
-          <div className="breadcrumb">TRIBUNAL DOS BÃO <span>/</span> {({inicio:'VISÃO GERAL',grupos:'GRUPOS',dossies:'DOSSIÊS',ranking:'RANKINGS',importacao:'IMPORTAÇÃO',regras:'REGRAS'})[activeArea]}</div>
+          <div className="breadcrumb">TRIBUNAL DOS BÃO <span>/</span> {({inicio:'VISÃO GERAL',grupos:'GRUPOS',dossies:'DOSSIÊS',galeria:'GALERIA',ranking:'RANKINGS',importacao:'IMPORTAÇÃO',regras:'REGRAS'})[activeArea]}</div>
           <div className="admin-session">
             <span>{isAdmin ? `ADMIN · ${email}` : `CONSULTA · ${email}`}</span>
             <button type="button" onClick={onSignOut} aria-label="Sair"><LogOut size={15} /> SAIR</button>
@@ -239,6 +241,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
               <button className={profileTab==='evidencias'?'active':''} onClick={()=>setProfileTab('evidencias')} type="button">Evidências <span>{profileData.evidence.length}</span></button>
               <button className={profileTab==='mensagens'?'active':''} onClick={()=>setProfileTab('mensagens')} type="button">Histórico <span>{profileData.messages.length}</span></button>
               <button className={profileTab==='ficha'?'active':''} onClick={()=>setProfileTab('ficha')} type="button">Ficha editorial</button>
+              <button className={profileTab==='galeria'?'active':''} onClick={()=>setProfileTab('galeria')} type="button">Fotos <span>+</span></button>
             </div>
             {profileError && <div className="data-alert" role="alert"><strong>Falha ao carregar o perfil.</strong><span>{profileError}</span></div>}
             {profileLoading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> CARREGANDO HISTÓRICO...</div> : <>
@@ -248,6 +251,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
               <div className={`profile-section ${profileTab==='mensagens'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">02 / HISTÓRICO DO WHATSAPP</div><h2>Mensagens recentes</h2></div><span className="coming">ATÉ 50 MENSAGENS</span></div>
                 {profileData.messages.length ? <div className="message-history">{profileData.messages.map((message) => <article className="message-row" key={message.id}><div className="message-meta"><strong>{message.sender_name_original}</strong><span>{new Date(message.sent_at).toLocaleString("pt-BR")} · {message.chat_groups?.name || "Grupo"}</span></div><p>{message.body}</p>{message.message_type !== "text" && <small className="message-type">{message.message_type.toUpperCase()}</small>}</article>)}</div> : <div className="empty-state">Nenhuma mensagem vinculada a este participante.</div>}
               </div>
+              <div className={`profile-section ${profileTab==='galeria'?'tab-visible':'tab-hidden'}`}><Gallery isAdmin={isAdmin} memberId={selectedDossier.member_id}/></div>
               <div className={`profile-section editorial-sheet ${profileTab==='ficha'?'tab-visible':'tab-hidden'}`}>
                 <div className="eyebrow">03 / NOTA DA REDAÇÃO</div><h2>O arquivo ainda está sendo apurado.</h2>
                 <p>Esta ficha reúne somente informações que podem ser conferidas no histórico exportado. Os números descrevem atividade no grupo, não personalidade ou caráter.</p>
@@ -256,6 +260,8 @@ function Dashboard({ onSignOut, email, isAdmin }) {
             </>}
           </>}
         </section>}
+
+        {activeArea === 'galeria' && <section className="area-page"><Gallery isAdmin={isAdmin}/></section>}
 
         {activeArea === 'ranking' && <section id="ranking" className="section ranking-section area-page">
           <div className="section-heading">
