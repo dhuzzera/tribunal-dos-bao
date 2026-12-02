@@ -16,6 +16,7 @@ function Dashboard({ onSignOut, email }) {
   const [data, setData] = React.useState({
     groups: [],
     dossiers: [],
+    rankings: [],
     stats: { messages: 0, groups: 0, members: 0, dossiers: 0 },
   });
   const [loading, setLoading] = React.useState(true);
@@ -28,7 +29,7 @@ function Dashboard({ onSignOut, email }) {
     setDataError('');
 
     try {
-      const [groupsResult, messagesResult, membersResult, dossiersCountResult, dossiersListResult] = await Promise.all([
+      const [groupsResult, messagesResult, membersResult, dossiersCountResult, dossiersListResult, rankingsResult] = await Promise.all([
         supabase.from('chat_groups')
           .select('id,name,description,source_file_name,imported_at')
           .order('name'),
@@ -36,9 +37,10 @@ function Dashboard({ onSignOut, email }) {
         supabase.from('members').select('id', { count: 'exact', head: true }),
         supabase.from('dossiers').select('id', { count: 'exact', head: true }),
         supabase.from('dossiers').select('id,title,summary,is_published,members(display_name)').order('title'),
+        supabase.from('ranking_categories').select('id,name,slug,description,scoring_label,ranking_entries(position,score,note,members(display_name))').order('name'),
       ]);
 
-      const failed = [groupsResult, messagesResult, membersResult, dossiersCountResult, dossiersListResult]
+      const failed = [groupsResult, messagesResult, membersResult, dossiersCountResult, dossiersListResult, rankingsResult]
         .find((result) => result.error);
       if (failed?.error) throw failed.error;
 
@@ -54,6 +56,7 @@ function Dashboard({ onSignOut, email }) {
       setData({
         groups,
         dossiers: dossiersListResult.data ?? [],
+        rankings: (rankingsResult.data ?? []).map((category) => ({ ...category, entries: [...(category.ranking_entries ?? [])].sort((a, b) => a.position - b.position) })),
         stats: {
           messages: messagesResult.count ?? 0,
           groups: groups.length,
@@ -214,13 +217,34 @@ function Dashboard({ onSignOut, email }) {
         <section id="ranking" className="section ranking-section">
           <div className="section-heading">
             <div><div className="eyebrow">03 / QUADRO DE HONRA (OU NÃO)</div><h2>O ranking dos Bão</h2></div>
-            <span className="coming">EM CONSTRUÇÃO</span>
+            <span className="coming">MÉTRICAS DO ACERVO</span>
           </div>
-          <div className="rank-list">
-            <div className="rank-row"><b>01</b><div><strong>Categorias de ranking</strong><small>Serão definidas com base nas conversas reais</small></div><span>—</span></div>
-            <div className="rank-row"><b>02</b><div><strong>Provas verificadas</strong><small>Mensagens originais vinculadas aos dossiês</small></div><span>—</span></div>
-            <div className="rank-row"><b>03</b><div><strong>Veredito pendente</strong><small>O júri ainda será convocado</small></div><span>—</span></div>
-          </div>
+          <p className="section-intro">Classificações calculadas automaticamente a partir dos registros importados. São métricas de atividade, não julgamentos sobre as pessoas.</p>
+          {loading ? (
+            <div className="empty-state"><LoaderCircle className="spin" size={20} /> CALCULANDO OS RANKINGS...</div>
+          ) : data.rankings.length === 0 ? (
+            <div className="empty-state">Nenhuma categoria cadastrada.</div>
+          ) : (
+            <div className="ranking-categories">
+              {data.rankings.map((category) => (
+                <article className="ranking-category" key={category.id}>
+                  <div className="ranking-category-heading">
+                    <div><h3>{category.name}</h3><p>{category.description}</p></div>
+                    <span>{category.scoring_label}</span>
+                  </div>
+                  <div className="rank-list">
+                    {category.entries.slice(0, 10).map((entry) => (
+                      <div className="rank-row" key={entry.position}>
+                        <b>{String(entry.position).padStart(2, '0')}</b>
+                        <div><strong>{entry.members?.display_name || 'Participante não identificado'}</strong><small>{entry.note}</small></div>
+                        <span>{number(Number(entry.score))}</span>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section id="regras" className="notice">
