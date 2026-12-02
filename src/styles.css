@@ -326,3 +326,21 @@
   .profile-roast-stamp{font-size:9px;padding:7px}
   .booking-record-bar,.booking-record-foot,.booking-photo-label,.booking-photo-disclaimer,.booking-facts small{font-size:8px}
 }
+
+
+/* Relatório investigativo dos dossiês — leitura responsiva */
+.dossier-investigation{margin:28px 0 26px;padding:clamp(18px,2.8vw,30px);border:1px solid #725b43;background:linear-gradient(145deg,#211c1a,#171516 72%);}
+.dossier-investigation-heading{max-width:850px;margin-bottom:20px}
+.dossier-investigation-heading>span,.dossier-report-grid article>span,.dossier-confidence>strong{color:#c9a36c;font:10px/1.5 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.dossier-investigation-heading h3{margin:8px 0;color:#f1e3d2;font:700 clamp(24px,3vw,34px)/1.15 var(--serif)}
+.dossier-investigation-heading p{margin:0;color:#bcae9e;font-size:13px;line-height:1.7}
+.dossier-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dossier-report-grid article{min-width:0;padding:17px 18px;border:1px solid #59483b;background:#ffffff05}
+.dossier-report-grid article>span{display:block;margin-bottom:10px;font-size:9px}
+.dossier-report-grid article p,.dossier-report-grid article li{color:#ded2c5;font-size:13px;line-height:1.8}
+.dossier-report-grid article p{margin:0}
+.dossier-report-grid article ul{display:grid;gap:8px;margin:0;padding-left:17px}
+.dossier-report-grid article li::marker{color:#c49a61}
+.dossier-confidence{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:14px;padding:13px 15px;border-left:3px solid #b88e5c;background:#ffffff08}
+.dossier-confidence>span{color:#cfc0ad;font-size:12px;line-height:1.6}
+@media(max-width:640px){.dossier-report-grid{grid-template-columns:1fr}.dossier-report-grid article{padding:15px}.dossier-report-grid article p,.dossier-report-grid article li{font-size:12px}.dossier-investigation{padding:16px}.dossier-confidence{display:grid}}
