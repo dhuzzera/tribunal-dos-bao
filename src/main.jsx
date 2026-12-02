@@ -108,6 +108,7 @@ const dossierEditorial = {
     quote:null, date:null,
     tags:['amostra limitada','estreante','já entrou na ata']
   }
+};
 
 const dossierIndex = {
   'Dossiê — Vinicius Martinez': 'NÍVEL 5 · DIRETORIA',
