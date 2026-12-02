@@ -80,10 +80,17 @@ function Dashboard({ onSignOut, email, isAdmin }) {
           const { data, error } = await supabase.storage.from('tribunal-gallery').createSignedUrl(asset.storage_path, 3600);
           if (!error && data?.signedUrl) signedByPath.set(asset.storage_path, data.signedUrl);
         }));
+        const membersByAsset = new Map();
         galleryLinks.forEach((link) => {
-          const asset = assetsById.get(link.asset_id);
-          const url = asset ? signedByPath.get(asset.storage_path) : null;
-          if (url && !dossierCovers.has(link.member_id)) dossierCovers.set(link.member_id, url);
+          if (!membersByAsset.has(link.asset_id)) membersByAsset.set(link.asset_id, []);
+          membersByAsset.get(link.asset_id).push(link.member_id);
+        });
+        (galleryAssets ?? []).forEach((asset) => {
+          const url = signedByPath.get(asset.storage_path);
+          if (!url) return;
+          (membersByAsset.get(asset.id) ?? []).forEach((memberId) => {
+            if (!dossierCovers.has(memberId)) dossierCovers.set(memberId, url);
+          });
         });
       }
       setData({
