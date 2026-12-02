@@ -78,7 +78,10 @@ export async function optimizePhoto(file) {
 
 
 export async function createVideoThumbnail(file) {
-  if (!(file instanceof File) || !file.type.startsWith('video/')) return null;
+  if (!(file instanceof File)) return null;
+  const videoExtensions = new Set(['mp4','m4v','mov','qt','webm','mkv','avi','mpg','mpeg','3gp','3g2','ogv','ogg','wmv','asf','flv','f4v','vob','mts','m2ts','ts','mxf','rm','rmvb','divx']);
+  const extension = file.name.split('.').pop()?.toLowerCase() || '';
+  if (!file.type.startsWith('video/') && !videoExtensions.has(extension)) return null;
   const objectUrl = URL.createObjectURL(file);
   const video = document.createElement('video');
   video.muted = true;
