@@ -160,3 +160,10 @@
 .profile-cover-image{background-size:auto 100%;background-position:right center;background-repeat:no-repeat;opacity:1}
 .profile-cover-image.has-cover{inset:0;background-color:#100d10}
 @media(max-width:640px){.dossier-card-art{height:190px}.profile-cover{min-height:360px}.profile-cover-image{background-size:auto 82%;background-position:right bottom}}
+
+
+/* Nota metodológica da ficha individual */
+.editorial-note{margin-top:24px;padding:16px 18px;border-left:3px solid #9a7550;background:#21191b0a}
+.editorial-note strong{display:block;margin-bottom:5px;color:#6d3b32;font:700 10px 'DM Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.editorial-note p{margin:0;font:13px/1.65 'DM Mono',monospace;color:#66564d}
+@media(max-width:640px){.editorial-note{padding:13px}.editorial-note p{font-size:11px}}
