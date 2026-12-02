@@ -20,91 +20,91 @@ const number = (value) => new Intl.NumberFormat('pt-BR').format(value ?? 0);
 const dossierEditorial = {
   'Dossiê — Vinicius Martinez': {
     alias:'Vinee Primo', role:'A usina de comunicação da diretoria',
-    roast:'O maior produtor de mensagens do arquivo e, aparentemente, o único empresário capaz de tratar horário de funcionamento como uma sugestão artística. Promete que está chegando às 19h e às 22h ainda está negociando com o próprio chuveiro. Consegue transformar uma ida ao rolê numa operação logística de três atos, com localização em tempo real, desculpa de última hora e desaparecimento no banheiro. Defendeu a Verve com a convicção de quem está recebendo comissão da fabricante — e ainda administra comunicados do grupo como se fosse presidente de uma república que tem 14 habitantes e nenhum compromisso com o horário. A SaborosaMente vende marmita; o Vinee vende expectativa. E a expectativa quase sempre chega fria.',
+    roast:"O maior produtor de mensagens do acervo e o único homem capaz de transformar “tô chegando” numa série documental de três temporadas. Às 19h está saindo; às 22h ainda está negociando com o chuveiro, com o trânsito e com a própria vontade. Defende a Verve como se tivesse participação acionária e administra o grupo como presidente de uma república com 14 cidadãos, 19 crises e zero pontualidade. A SaborosaMente entrega marmita; Vinee entrega previsão de chegada — e nem essa previsão tem compromisso com a realidade.",
     quote:'Mano mas eu curti a Vervezinha', date:'25/05/2024 · defesa pública da Verve',
     tags:['volume industrial','diretoria informal','defesa de produto']
   },
   'Dossiê — Zigue': {
     alias:'Eric Gabriel Nalevaia', role:'O fisioterapeuta do caos',
-    roast:'O fisioterapeuta que passa o dia cuidando da postura alheia e a noite tentando recuperar a própria dignidade no grupo. Tem talento raro para transformar uma piada ruim em evento de múltiplas mensagens apagadas: não apaga o erro, faz uma limpeza de cena digital. O arquivo registra o clássico “Tentei fazer graça. Deu errado”, uma espécie de laudo técnico emitido pelo próprio paciente. Também consegue transformar qualquer derrota esportiva em coletiva de imprensa. Se existisse campeonato mundial de explicar por que a piada não funcionou, Zigue seria vice-campeão — porque provavelmente teria apagado a inscrição.',
+    roast:"Fisioterapeuta durante o dia, especialista em lesões na própria reputação durante a noite. Quando a piada não funciona, Zigue não assume o fracasso: abre uma operação de apagamento de vestígios e deixa o grupo fazendo perícia nos prints. O próprio arquivo registra o laudo “Tentei fazer graça”, confissão rara de quem conseguiu transformar uma mensagem ruim em patrimônio histórico. Se existisse campeonato de justificar piada sem graça, chegaria à final — e depois apagaria o resultado.",
     quote:'Tentei fazer graça', date:'04/07/2025 · transparência humorística',
     tags:['argumentação','ranking','autocrítica documentada']
   },
   'Dossiê — Muziol': {
     alias:'Lucas Muziol', role:'O ministro do ranking',
-    roast:'O patriarca da calamidade e ministro vitalício de um ranking que ninguém pediu, mas todo mundo consulta. Lucas olha para um fim de semana comum e pensa: “isso precisa de regulamento, pontuação, comissão e uma votação extraordinária”. Criou uma estrutura administrativa mais complexa que muito condomínio, só que a pauta é decidir quem foi mais cuiudo ou mais macio. Fiscaliza até o horário de almoço do Vinee, como se o expediente da loja fosse assunto de segurança nacional. O homem não vai para o rolê: ele abre uma sindicância com open bar. Se a ONU descobrir essa burocracia, vai pedir ajuda para organizar as próprias assembleias.',
+    roast:"Lucas não participa de um rolê: ele instaura um processo administrativo sobre ele. Criou ranking, comissão, critérios, posições e uma burocracia tão robusta que até o IBGE pediria ajuda para entender quem é cuiudo. Fiscaliza horário de almoço, comportamento e desempenho dos outros como se o grupo fosse uma repartição pública e ele tivesse estabilidade vitalícia. O homem não chama os amigos para sair; convoca uma sessão extraordinária com pauta, ata e possibilidade de recurso.",
     quote:'Nem sempre as primeiras posições são as melhores.', date:'11/11/2024 · filosofia oficial do ranking',
     tags:['presidência da diretoria','auditoria de rolê','burocracia esportiva']
   },
   'Dossiê — Edu Muehlbauer': {
     alias:'Eduardo Muehlbauer', role:'O gerente de crise do Kwid',
-    roast:'O cidadão que conseguiu transformar um Renault Kwid em personagem principal de uma franquia cinematográfica. O carro tem apelido, inauguração, sapatinhos e mais desenvolvimento de personagem que muito protagonista da Netflix. No Rancho, depois de uma noite que virou patrimônio histórico, a prioridade era recuperar cobertor e travesseiro — porque a civilização pode ruir, mas o enxoval precisa voltar para casa. Também tem uma habilidade comercial admirável de negociar cada centavo como se estivesse comprando uma ilha. O Kwid não é um veículo: é um estudo de caso sobre como um homem consegue criar 14 temporadas de conteúdo com um carro de entrada e uma sequência de decisões questionáveis.',
+    roast:"Conseguiu transformar um Renault Kwid num universo cinematográfico: apelido, inauguração, sapatinho e temporadas suficientes para a Netflix pedir os direitos. No Rancho, depois de uma noite que virou patrimônio imaterial, a emergência era recuperar cobertor e travesseiro — prioridades de um sobrevivente que perdeu a batalha, mas não abre mão do enxoval. Negocia cada centavo como se estivesse adquirindo uma ilha. O Kwid é compacto; o tamanho do conteúdo que Edu tira dele é um problema de saúde pública.",
     quote:'será que o seu Geraldo deixa ir lá buscar meu cobertor e os travesseiro?', date:'06/05/2024 · operação resgate do enxoval',
     tags:['Kwid heritage','logística do rolê','patrimônio têxtil']
   },
   'Dossiê — Allan Giordani': {
     alias:'Allan Giordani', role:'O convocador de reuniões presenciais',
-    roast:'O aposentado precoce que aparentemente descobriu o segredo do capitalismo: trabalhar o suficiente para poder desaparecer o restante do dia. O relatório o descreve numa rotina de entregas da Shopee antes das 9h e descanso em horário integral — uma espécie de funcionário público do próprio sono. Passou um bom tempo discursando sobre a liberdade dos solteiros e, quando o amor bateu à porta, o setor de eventos perdeu um funcionário e ganhou um fantasma. Ainda conseguiu transformar uma carteirinha em PDF numa questão de logística para economizar meia-entrada. Allan não abandonou os rolês: apenas terceirizou a presença para a memória dos outros.',
+    roast:"Allan descobriu o sonho de qualquer trabalhador: fazer o mínimo necessário para poder descansar em tempo integral. A rotina de entregas cedo e repouso depois parece menos um emprego e mais um programa experimental de aposentadoria aos vinte e poucos. Defendeu a liberdade dos solteiros até o amor aparecer e sequestrar o setor de eventos. Ainda transformou uma carteirinha em PDF numa operação logística para economizar meia-entrada. Allan não dá bolo: ele terceiriza a própria presença e manda a memória dos amigos no lugar.",
     quote:'Vamos conversar de perto', date:'06/05/2024 · convocação nominal',
     tags:['comentarista','pós-jogo','reunião presencial']
   },
   'Dossiê — Amaro': {
     alias:'Gabriel Amaro', role:'O proprietário da sede não oficial',
-    roast:'O general aposentado que trocou a linha de frente da cachaça pelo conselho administrativo da vida doméstica, mas ainda mantém a Amaros House como território soberano. A frase “enquanto a Amaros House for o point vocês vão ter que me engolir” não foi convite: foi escritura pública com firma reconhecida. Reclama do preço do chopp, fiscaliza o Vinee e aparece para distribuir carteirada moral — até alguém mencionar duas doses e o velho espírito de guerra pedir baixa da aposentadoria. É o único homem que consegue estar fora do rolê e, mesmo assim, agir como dono do estabelecimento, do estacionamento e da opinião dos presentes.',
+    roast:"Gabriel transformou a Amaros House em território soberano e a própria opinião em decreto municipal. O famoso “vocês vão ter que me engolir” não foi convite: foi notificação extrajudicial de um proprietário que também se acha dono da calçada, do estacionamento e da resenha. Reclama do preço do chopp, fiscaliza os outros e distribui lição de moral — até alguém falar em bebida e a aposentadoria militar pedir exoneração. É o único anfitrião que consegue cobrar aluguel emocional de quem nem está na casa.",
     quote:'Enquanto a amaros house for o point vcs vão ter que me engolir', date:'09/08/2024 · comunicado imobiliário',
     tags:['infraestrutura','anfitrião','sede da resenha']
   },
   'Dossiê — Vitinho': {
     alias:'Vitor Filipp ADV', role:'O reforço que já chegou avaliando a diretoria',
-    roast:'O jovem que tenta manter a postura institucional durante o expediente, mas foi incorporado ao folclore do grupo por episódios que a diretoria prefere tratar em sessão reservada. Chegou com energia de quem tem currículo, cargo e agenda; o grupo imediatamente tratou de testar se a compostura sobreviveria a uma noite de resenha. Ainda encontrou tempo para elogiar a diretoria Jim Carrey pelo ranking — prova de que aprendeu rápido a bajular a comissão que controla sua própria ficha. Vitinho tem futuro: se continuar assim, em breve estará presidindo uma comissão que investiga por que foi convocado para a comissão.',
+    roast:"Vitinho chegou com currículo, postura de advogado e energia de quem ainda acredita que existe ordem no mundo. O grupo tratou de fazer a audiência de custódia da compostura já na primeira temporada. Elogiou a diretoria Jim Carrey com a diplomacia de quem sabe que o ranking pode afetar a própria ficha. Tem futuro na advocacia: já aprendeu a sustentar uma tese improvável com cara séria enquanto todo mundo ao redor está rindo. Só falta descobrir que, neste tribunal, a defesa também vira prova.",
     quote:'parabéns diretoria Jim Carrey, ficou muito bão o ranking', date:'27/04/2026 · avaliação da diretoria',
     tags:['reforço','avaliação de gestão','ranking']
   },
   'Dossiê — Gustavinho': {
     alias:'Gustavinho', role:'O estreante que entrou mirando o pódio',
-    roast:'O novato que chegou e pulou a etapa de conhecer o pessoal: foi direto para o pódio. Entrou no radar pelo Festival de Inverno, sinuca e histórias de competição, como quem chega atrasado na aula e ainda pergunta se já pode fazer a prova final. Tem uma confiança esportiva que merece patrocínio, especialmente considerando que o grupo considera uma noite de sinuca um evento de relevância municipal. Gustavinho ainda está aprendendo os nomes, mas já entendeu a regra mais importante: se tiver ranking, existe chance de sair com troféu e uma história que ninguém vai deixar morrer.',
+    roast:"Gustavinho chegou sem passar pela integração e foi direto disputar o troféu de funcionário do mês de uma empresa que não existe. Ainda estava aprendendo os nomes quando já aparecia em ranking, sinuca e Festival de Inverno. Tem confiança de atleta olímpico num ecossistema em que o maior evento esportivo é alguém acertar três bolas seguidas e exigir reconhecimento municipal. Não conhece todo mundo, mas já entendeu a regra: se tem classificação, ele quer pódio — mesmo que precise perguntar depois qual era a modalidade.",
     quote:'Gab e Gustavinho ganharam o ranking da noite', date:'07/07/2025 · Festival de Inverno',
     tags:['estreante de impacto','competitividade','pódio']
   },
   'Dossiê — Gabriel Muziol': {
     alias:'Gabriel Muziol', role:'O Zeus do Muzi Fest',
-    roast:'O Zeus do Muzi Fest — título que parece grandioso até lembrar que foi conquistado num ecossistema onde a mitologia oficial é decidida por amigos com acesso a uma enquete. Ganhou o primeiro lugar e recebeu nome de divindade; agora precisa lidar com a responsabilidade de um deus cujo Olimpo provavelmente tem copo descartável, caixa de som estourada e alguém perguntando quem vai buscar gelo. O maior desafio é não ser confundido com Gabriel Amaro, porque até o cadastro do Tribunal precisa de intervenção divina para separar os dois.',
+    roast:"Zeus do Muzi Fest: uma divindade reconhecida por uma comissão formada por amigos, provavelmente após votação realizada perto de uma caixa de som estourada. Ganhou título mitológico e agora carrega a responsabilidade de governar um Olimpo onde falta gelo, sobra copo descartável e alguém sempre pergunta quem vai buscar o carvão. A maior prova de poder talvez seja conseguir manter o título sem que confundam seu cadastro com o do Amaro. Até os deuses precisam de documentação em dia.",
     quote:'famoso Zeus para os mais íntimos', date:'24/11/2025 · Ranking Muzi Fest',
     tags:['Zeus','Muzi Fest','mitologia própria']
   },
   'Dossiê — Schoffel': {
     alias:'Jean Schoffel', role:'O nome recorrente na lista de presença',
-    roast:'O sócio honorário que desenvolveu uma técnica avançada de presença: avisa que está indo, pede localização, deixa todo mundo esperando e aparece com a frequência de um eclipse. Sai da fábrica tarde, tem vida organizada e compromissos de adulto — três características que, dentro d’Os Bão, já são praticamente prova de que está abandonando a juventude. Conseguiu casar, viajar, formar família e ainda preservar o título de ausente oficial. Jean não falta aos eventos: ele mantém a expectativa viva. É o único participante cuja presença é contabilizada antes de acontecer e cancelada depois.',
+    roast:"Jean desenvolveu a tecnologia de presença por expectativa: avisa que está indo, pede localização, deixa todos aguardando e aparece com a frequência de um eclipse. Casou, viajou, formou família e ainda preserva o cargo de ausente oficial como se fosse patrimônio tombado. A diretoria já contabiliza sua presença antes do evento e abre sindicância depois do cancelamento. Jean não falta aos rolês; ele mantém o suspense. É praticamente uma notificação de “digitando...” que nunca vira mensagem.",
     quote:null, date:null,
     tags:['elenco recorrente','presença sob auditoria','sócio honorário']
   },
   'Dossiê — Luca Raphael': {
     alias:'Luca Raphael', role:'O estreante com aniversário premiado',
-    roast:'Chegou ao arquivo em novembro de 2025 e já conseguiu transformar o próprio aniversário em critério de pontuação. No Luca & Zigue Fest, a terceira colocação veio pelo excelente evento proporcionado — basicamente, foi promovido por oferecer infraestrutura e bolo. É uma estratégia genial: enquanto os outros precisam acumular histórias constrangedoras para subir no ranking, Luca aparentemente descobriu que basta servir bem os convidados. O Tribunal respeita esse empreendedorismo, mas recomenda cuidado: daqui a pouco vão cobrar ingresso para a própria festa e chamar de taxa de inscrição.',
+    roast:"Luca descobriu uma modalidade inédita de ascensão social: fazer aniversário e sair com medalha. Enquanto os outros precisam acumular anos de vexame para subir no ranking, ele ofereceu bolo, infraestrutura e recebeu a terceira colocação. Empreendedorismo puro: transformou a própria festa em currículo e os convidados em avaliadores involuntários. Se continuar nessa estratégia, vai cobrar ingresso, vender pulseira VIP e chamar a taxa de serviço de contribuição espontânea para o ranking.",
     quote:'Vai ficar com a terceira colocação pelo excelente aniversário proporcionado', date:'07/03/2026 · Ranking Luca & Zigue Fest',
     tags:['estreante','aniversário premiado','registro alternativo não consolidado']
   },
   'Dossiê — Carlos Eduardo': {
     alias:'Carlos Eduardo', role:'O retorno triunfal',
-    roast:'O retorno triunfal: aparece, participa, some do radar e reaparece quando existe evento, ranking ou oportunidade de entrar para a ata. Tem uma carreira de participação que parece série cancelada e renovada sem aviso. Foi lembrado por presença em fim de semana e voltou ao pódio em 2026 — uma trajetória inspiradora para quem acredita que consistência é superestimada. Carlos não precisa estar em todas as conversas; ele só precisa aparecer na hora certa para que a diretoria tenha material para mais uma cerimônia de premiação.',
+    roast:"Carlos Eduardo é a prova viva de que consistência é opcional quando se tem timing. Participa, some, volta quando existe evento ou ranking e reaparece como personagem que a produção jurava ter encerrado na temporada anterior. Em 2026 voltou ao pódio sem precisar acompanhar cada capítulo da novela. Não precisa estar em todas as conversas: basta surgir na hora certa para a diretoria fingir que acompanhou sua trajetória desde o começo.",
     quote:null, date:null,
     tags:['retorno registrado','presença em eventos','pódio']
   },
   'Dossiê — Monteiro': {
     alias:'Rafael Cardoso', role:'O participante de baixa exposição documental',
-    roast:'O cidadão que conseguiu ser expulso da própria resenha por começar a namorar — uma decisão administrativa tão absurda que só poderia ter saído da diretoria dos Bão. Depois voltou ao ecossistema com novos empreendimentos: galo sedoso, brinquedo inflável do Stitch e uma energia de comerciante de feira que encontrou o nicho mais específico do Planalto Norte. Enquanto os outros discutem quem é cuiudo, Monteiro está tentando monetizar a fauna e alugar entretenimento infantil. O homem não voltou para o grupo: voltou com um plano de negócios.',
+    roast:"Monteiro foi afastado da resenha por começar a namorar — decisão tão absurda que deveria ser investigada pela corregedoria do próprio grupo. Quando retornou, não veio de mãos vazias: trouxe galo sedoso, Stitch inflável e espírito de comerciante que enxerga oportunidade onde qualquer pessoa normal vê um anúncio aleatório. Enquanto os outros discutem quem é o mais cuiudo, Rafael está diversificando a carteira entre avicultura ornamental e entretenimento infantil. Não voltou para a resenha: voltou para abrir uma franquia.",
     quote:null, date:null,
     tags:['participação discreta','identidade alternativa não consolidada','baixo volume']
   },
   'Dossiê — Ziguinho': {
     alias:'Lucas Zig', role:'O Zigue em outra frequência',
-    roast:'O Lucas Zig, também conhecido como Ziguinho, é a prova de que até o arquivo precisa de legenda para entender o elenco. Enquanto o Zigue já ocupa espaço suficiente para justificar uma ala própria, Ziguinho aparece como uma frequência paralela da mesma novela. Participa do folclore dos eventos e deixa a diretoria com a missão de não misturar dois nomes parecidos — tarefa que, convenhamos, já é mais organização do que o grupo merece. Seu maior feito administrativo talvez seja obrigar o Tribunal a escrever “não confundir” na ficha.',
+    roast:"Lucas Zig, o Ziguinho, é a prova de que o Tribunal precisa de um setor de controle de homônimos. Já existe um Zigue ocupando espaço suficiente para justificar uma ala inteira, e agora temos uma segunda frequência com nome parecido e histórico próprio. Participa dos eventos e obriga a diretoria a escrever “não confundir” em letras garrafais. Seu maior legado até aqui foi fazer o banco de dados parecer mais organizado do que o grupo: pelo menos o banco sabe que são duas pessoas.",
     quote:null, date:null,
     tags:['elenco recorrente','presença em eventos','alias registrado']
   },
   'Dossiê — Iltinho': {
     alias:'Iltinho', role:'O recém-chegado com amostra ainda pequena',
-    roast:'Chegou ao arquivo em 2026 e mal teve tempo de descobrir onde fica a cozinha antes de ser convocado para enquete, provocação e discussão de pênalti. É o estagiário que entrou na empresa e, no primeiro dia, já recebeu uma sindicância, três formulários e convite para a confraternização que termina às 7h. O volume de mensagens ainda é pequeno, então não vamos inventar currículo: por enquanto, Iltinho é o novato que entrou numa turma completamente desregulada e, em vez de pedir transferência, resolveu ficar para ver o tamanho do estrago.',
+    roast:"Iltinho chegou em 2026 e, antes de descobrir onde fica a cozinha, já estava envolvido em enquete, provocação e discussão de pênalti. É o estagiário que no primeiro dia recebe três formulários, uma sindicância e convite para uma confraternização que termina quando o comércio abre. A amostra ainda é pequena, então não vamos fabricar ficha — diferente do grupo, que condena primeiro e procura contexto depois. Por enquanto, sua maior imprudência foi entrar voluntariamente e continuar respondendo.",
     quote:null, date:null,
     tags:['amostra limitada','estreante','já entrou na ata']
   }
