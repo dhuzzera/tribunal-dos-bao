@@ -13,6 +13,7 @@ const ADMIN_EMAIL = 'du1000bauer@gmail.com';
 const number = (value) => new Intl.NumberFormat('pt-BR').format(value ?? 0);
 
 function Dashboard({ onSignOut, email }) {
+  const [activeArea, setActiveArea] = React.useState('inicio');
   const [data, setData] = React.useState({
     groups: [],
     dossiers: [],
@@ -85,11 +86,12 @@ function Dashboard({ onSignOut, email }) {
         </a>
         <div className="side-label">NAVEGAÇÃO</div>
         <nav>
-          <a className="active" href="#inicio"><FolderOpen size={17} /> Visão geral</a>
-          <a href="#arquivos"><Users size={17} /> Grupos</a>
-          <a href="#dossies"><FolderOpen size={17} /> Dossiês</a>
-          <a href="#ranking"><Trophy size={17} /> Rankings</a>
-          <a href="#regras"><Shield size={17} /> Regras do arquivo</a>
+          <button className={activeArea === 'inicio' ? 'active' : ''} onClick={() => setActiveArea('inicio')}><FolderOpen size={17} /> Visão geral</button>
+          <button className={activeArea === 'grupos' ? 'active' : ''} onClick={() => setActiveArea('grupos')}><Users size={17} /> Grupos</button>
+          <button className={activeArea === 'dossies' ? 'active' : ''} onClick={() => setActiveArea('dossies')}><FolderOpen size={17} /> Dossiês</button>
+          <button className={activeArea === 'ranking' ? 'active' : ''} onClick={() => setActiveArea('ranking')}><Trophy size={17} /> Rankings</button>
+          <button className={activeArea === 'importacao' ? 'active' : ''} onClick={() => setActiveArea('importacao')}><MessageSquare size={17} /> Importação</button>
+          <button className={activeArea === 'regras' ? 'active' : ''} onClick={() => setActiveArea('regras')}><Shield size={17} /> Regras do arquivo</button>
         </nav>
         <div className="sidebar-bottom">
           <div className="seal"><Gavel size={19} /><span>JUSTIÇA<br />SEJA FEITA</span></div>
@@ -100,13 +102,14 @@ function Dashboard({ onSignOut, email }) {
 
       <main id="inicio" className="main-content">
         <header className="topbar">
-          <div className="breadcrumb">ARQUIVO GERAL <span>/</span> PAINEL INICIAL</div>
+          <div className="breadcrumb">TRIBUNAL DOS BÃO <span>/</span> {({inicio:'VISÃO GERAL',grupos:'GRUPOS',dossies:'DOSSIÊS',ranking:'RANKINGS',importacao:'IMPORTAÇÃO',regras:'REGRAS'})[activeArea]}</div>
           <div className="admin-session">
             <span>{email}</span>
             <button type="button" onClick={onSignOut} aria-label="Sair"><LogOut size={15} /> SAIR</button>
           </div>
         </header>
 
+        {activeArea === 'inicio' && <>
         <section className="hero">
           <div className="hero-copy">
             <div className="eyebrow"><span /> DOCUMENTO OFICIAL Nº 001/2026</div>
@@ -144,7 +147,8 @@ function Dashboard({ onSignOut, email }) {
           </article>
         </section>
 
-        <section id="arquivos" className="section">
+        </>}
+        {activeArea === 'grupos' && <section id="arquivos" className="section area-page">
           <div className="section-heading">
             <div><div className="eyebrow">01 / ACERVO DIGITAL</div><h2>Os arquivos do caso</h2></div>
             <button className="search-button" type="button" onClick={() => loadDashboard({ silent: true })} disabled={refreshing}>
@@ -179,12 +183,12 @@ function Dashboard({ onSignOut, email }) {
               ))}
             </div>
           )}
-        </section>
+        </section>}
 
-        <Importer onImported={() => loadDashboard({ silent: true })} />
+        {activeArea === 'importacao' && <section className="area-page"><Importer onImported={() => loadDashboard({ silent: true })} /></section>}
 
         
-        <section id="dossies" className="section">
+        {activeArea === 'dossies' && <section id="dossies" className="section area-page">
           <div className="section-heading">
             <div><div className="eyebrow">02 / REGISTROS INDIVIDUAIS</div><h2>Dossiês dos participantes</h2></div>
             <span className="coming">RASCUNHOS PRIVADOS</span>
@@ -212,9 +216,9 @@ function Dashboard({ onSignOut, email }) {
               ))}
             </div>
           )}
-        </section>
+        </section>}
 
-        <section id="ranking" className="section ranking-section">
+        {activeArea === 'ranking' && <section id="ranking" className="section ranking-section area-page">
           <div className="section-heading">
             <div><div className="eyebrow">03 / QUADRO DE HONRA (OU NÃO)</div><h2>O ranking dos Bão</h2></div>
             <span className="coming">MÉTRICAS DO ACERVO</span>
@@ -245,16 +249,16 @@ function Dashboard({ onSignOut, email }) {
               ))}
             </div>
           )}
-        </section>
+        </section>}
 
-        <section id="regras" className="notice">
+        {activeArea === 'regras' && <section id="regras" className="notice area-page">
           <span><LockKeyhole size={20} /></span>
           <div>
             <strong>Integridade do arquivo acima de tudo.</strong>
             <p>Os dossiês e rankings serão construídos a partir das mensagens originais. Nenhuma fala, data ou acontecimento será inventado. O acesso público só será liberado depois da revisão de privacidade.</p>
           </div>
-        </section>
-        <footer><span>© 2026 TRIBUNAL DOS BÃO</span><span>FEITO COM RESPEITO — E UM POUCO DE DEBOCHE.</span></footer>
+        </section>}
+        {activeArea !== 'inicio' && <footer className="area-footer"><span>© 2026 TRIBUNAL DOS BÃO</span><span>FEITO COM RESPEITO — E UM POUCO DE DEBOCHE.</span></footer>
       </main>
     </div>
   );
