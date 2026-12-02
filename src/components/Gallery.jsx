@@ -1,4 +1,5 @@
 import React from 'react';
+import heic2any from 'heic2any';
 import { supabase } from '../lib/supabase';
 import { optimizePhoto, sha256File, formatBytes } from '../lib/media-optimizer';
 import ArchiveImporter from './ArchiveImporter';
@@ -6,6 +7,44 @@ import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, T
 
 const BUCKET = 'tribunal-gallery';
 const MAX_UPLOAD = 50 * 1024 * 1024;
+const HEIC_TYPES = ['image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence'];
+
+function isHeicAsset(asset) {
+  const extension = asset.original_filename?.split('.').pop()?.toLowerCase();
+  return HEIC_TYPES.includes(asset.mime_type?.toLowerCase()) || ['heic', 'heif'].includes(extension);
+}
+
+function HeicPreview({ src, alt }) {
+  const [preview, setPreview] = React.useState('');
+  const [failed, setFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    let active = true;
+    let objectUrl = '';
+    async function convert() {
+      try {
+        const response = await fetch(src);
+        if (!response.ok) throw new Error('Falha ao buscar HEIC');
+        const original = await response.blob();
+        const converted = await heic2any({ blob: original, toType: 'image/jpeg', quality: 0.88 });
+        const jpeg = Array.isArray(converted) ? converted[0] : converted;
+        objectUrl = URL.createObjectURL(jpeg);
+        if (active) setPreview(objectUrl);
+      } catch {
+        if (active) setFailed(true);
+      }
+    }
+    convert();
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [src]);
+
+  if (preview) return <img src={preview} alt={alt} loading="lazy"/>;
+  if (failed) return <div className="gallery-heic-fallback">PRÉVIA INDISPONÍVEL · USE O DOWNLOAD</div>;
+  return <div className="gallery-heic-fallback"><LoaderCircle className="spin" size={22}/> CONVERTENDO HEIC…</div>;
+}
 
 export default function Gallery({ isAdmin, memberId = null }) {
   const [assets, setAssets] = React.useState([]);
@@ -72,7 +111,9 @@ export default function Gallery({ isAdmin, memberId = null }) {
       let uploaded = 0;
       for (const file of files) {
         if (file.size > MAX_UPLOAD) throw new Error(`${file.name}: limite de 50 MB por arquivo nesta primeira versão.`);
-        const mediaKind = file.type.startsWith('video/') ? 'video' : file.type.startsWith('image/') ? 'image' : null;
+        const extension = file.name.split('.').pop()?.toLowerCase() || '';
+        const isHeic = ['heic', 'heif'].includes(extension) || HEIC_TYPES.includes(file.type.toLowerCase());
+        const mediaKind = file.type.startsWith('video/') ? 'video' : (file.type.startsWith('image/') || isHeic) ? 'image' : null;
         if (!mediaKind) throw new Error(`${file.name}: formato não suportado.`);
         const hash = await sha256File(file);
         const { data: duplicate, error: duplicateError } = await supabase.from('gallery_assets').select('id').eq('content_sha256', hash).limit(1);
@@ -185,7 +226,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
     {isAdmin && !memberId && <ArchiveImporter onImported={load} />}
     <div className="gallery-upload">
       <div className="gallery-upload-head"><ImagePlus size={22}/><div><strong>Contribuir com o arquivo</strong><small>Até 50 MB por arquivo · fotos e vídeos · publicação após aprovação</small></div></div>
-      <input type="file" accept="image/*,video/mp4,video/quicktime,video/webm,video/3gpp" multiple onChange={(e) => setFiles([...e.target.files || []])} disabled={busy}/>
+      <input type="file" accept="image/*,.heic,.heif,video/mp4,video/quicktime,video/webm,video/3gpp" multiple onChange={(e) => setFiles([...e.target.files || []])} disabled={busy}/>
       {files.length > 0 && <div className="gallery-file-list">{files.map((file) => <span key={file.name}>{file.name} · {formatBytes(file.size)}</span>)}</div>}
       <div className="gallery-upload-options">
         <select value={groupId} onChange={(e) => setGroupId(e.target.value)}><option value="">Grupo (opcional)</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
@@ -212,7 +253,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
         return <article className="gallery-card" key={asset.id}>
           {isAdmin && filter === 'pending' && <label className="gallery-select-card"><input type="checkbox" checked={selectedAssets.includes(asset.id)} onChange={() => setSelectedAssets((old) => toggleValue(old, asset.id))}/> SELECIONAR PARA LOTE</label>}
           <a href={asset.mediaUrl} target="_blank" rel="noreferrer" className="gallery-media">
-            {asset.media_kind === 'image' ? <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/> : <div className="gallery-video"><Film size={36}/><span>VÍDEO</span></div>}
+            {asset.media_kind === 'image' ? (isHeicAsset(asset) && !asset.thumbnail_path ? <HeicPreview src={asset.mediaUrl} alt={asset.caption || asset.original_filename}/> : <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/>) : <div className="gallery-video"><Film size={36}/><span>VÍDEO</span></div>}
           </a>
           <div className="gallery-card-info"><strong>{asset.caption || asset.original_filename}</strong><small>{asset.media_kind.toUpperCase()} · {formatBytes(asset.file_size_bytes)} · {new Date(asset.created_at).toLocaleDateString('pt-BR')}</small>
             {isAdmin && <div className="gallery-individual-tags"><b><Tags size={14}/> QUEM APARECE NESTA FOTO?</b><div className="gallery-member-checks">{members.map((m) => <label key={m.id}><input type="checkbox" checked={draft.includes(m.id)} onChange={() => setTagDrafts((old) => ({...old,[asset.id]:toggleValue(draft,m.id)}))}/>{m.display_name}</label>)}</div><button type="button" className="gallery-save-tags" disabled={busy || !draft.length} onClick={() => saveTags([asset.id],draft)}><Save size={14}/> SALVAR PARTICIPANTES</button></div>}
