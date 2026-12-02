@@ -12,7 +12,7 @@ const ADMIN_EMAIL = 'du1000bauer@gmail.com';
 
 const number = (value) => new Intl.NumberFormat('pt-BR').format(value ?? 0);
 
-function Dashboard({ onSignOut, email }) {
+function Dashboard({ onSignOut, email, isAdmin }) {
   const [activeArea, setActiveArea] = React.useState('inicio');
   const [data, setData] = React.useState({
     groups: [],
@@ -106,7 +106,7 @@ function Dashboard({ onSignOut, email }) {
           <button className={activeArea === 'grupos' ? 'active' : ''} onClick={() => setActiveArea('grupos')}><Users size={17} /> Grupos</button>
           <button className={activeArea === 'dossies' ? 'active' : ''} onClick={() => setActiveArea('dossies')}><FolderOpen size={17} /> Dossiês</button>
           <button className={activeArea === 'ranking' ? 'active' : ''} onClick={() => setActiveArea('ranking')}><Trophy size={17} /> Rankings</button>
-          <button className={activeArea === 'importacao' ? 'active' : ''} onClick={() => setActiveArea('importacao')}><MessageSquare size={17} /> Importação</button>
+          {isAdmin && <button className={activeArea === 'importacao' ? 'active' : ''} onClick={() => setActiveArea('importacao')}><MessageSquare size={17} /> Importação</button>}
           <button className={activeArea === 'regras' ? 'active' : ''} onClick={() => setActiveArea('regras')}><Shield size={17} /> Regras do arquivo</button>
         </nav>
         <div className="sidebar-bottom">
@@ -120,7 +120,7 @@ function Dashboard({ onSignOut, email }) {
         <header className="topbar">
           <div className="breadcrumb">TRIBUNAL DOS BÃO <span>/</span> {({inicio:'VISÃO GERAL',grupos:'GRUPOS',dossies:'DOSSIÊS',ranking:'RANKINGS',importacao:'IMPORTAÇÃO',regras:'REGRAS'})[activeArea]}</div>
           <div className="admin-session">
-            <span>{email}</span>
+            <span>{isAdmin ? `ADMIN · ${email}` : `CONSULTA · ${email}`}</span>
             <button type="button" onClick={onSignOut} aria-label="Sair"><LogOut size={15} /> SAIR</button>
           </div>
         </header>
@@ -201,7 +201,7 @@ function Dashboard({ onSignOut, email }) {
           )}
         </section>}
 
-        {activeArea === 'importacao' && <section className="area-page"><Importer onImported={() => loadDashboard({ silent: true })} /></section>}
+        {isAdmin && activeArea === 'importacao' && <section className="area-page"><Importer onImported={() => loadDashboard({ silent: true })} /></section>}
 
         
         {activeArea === 'dossies' && <section id="dossies" className="section area-page">
@@ -290,7 +290,7 @@ function LoginScreen({ onLogin, busy, error }) {
         <h1>Tribunal <em>dos Bão.</em></h1>
         <p className="auth-intro">Identifique-se para acessar os arquivos do tribunal.</p>
         <form onSubmit={(event) => { event.preventDefault(); onLogin(email.trim().toLowerCase(), password); }}>
-          <label htmlFor="admin-email">E-MAIL DO ADMINISTRADOR</label>
+          <label htmlFor="admin-email">E-MAIL DE ACESSO</label>
           <input id="admin-email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
           <label htmlFor="admin-password">SENHA</label>
           <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
@@ -299,7 +299,7 @@ function LoginScreen({ onLogin, busy, error }) {
           </button>
         </form>
         {error && <p className="auth-error" role="alert">{error}</p>}
-        <div className="auth-foot"><LockKeyhole size={14} /> ACESSO EXCLUSIVO AO ADMINISTRADOR AUTORIZADO</div>
+        <div className="auth-foot"><LockKeyhole size={14} /> ACESSO RESTRITO A CONTAS AUTORIZADAS</div>
       </section>
     </main>
   );
@@ -324,7 +324,8 @@ function App() {
 
   React.useEffect(() => {
     if (!session?.user) return;
-    const authorized = session.user.email?.toLowerCase() === ADMIN_EMAIL && session.user.app_metadata?.role === 'admin';
+    const role = session.user.app_metadata?.role;
+    const authorized = (role === 'admin' && session.user.email?.toLowerCase() === ADMIN_EMAIL) || role === 'viewer';
     if (!authorized) {
       setError('Esta conta não possui autorização de administrador.');
       supabase.auth.signOut().catch(() => {});
@@ -334,12 +335,13 @@ function App() {
 
   async function handleLogin(email, password) {
     setError('');
-    if (email !== ADMIN_EMAIL) { setError('Este e-mail não está autorizado para o Tribunal.'); return; }
     setBusy(true);
     try {
       const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
       if (authError) throw authError;
-      if (data.user?.email?.toLowerCase() !== ADMIN_EMAIL || data.user?.app_metadata?.role !== 'admin') {
+      const role = data.user?.app_metadata?.role;
+      const authorized = (role === 'admin' && data.user?.email?.toLowerCase() === ADMIN_EMAIL) || role === 'viewer';
+      if (!authorized) {
         await supabase.auth.signOut();
         setSession(null);
         setError('A conta existe, mas não recebeu a permissão de administrador.');
@@ -363,8 +365,10 @@ function App() {
   if (supabaseConfigError) {
     return <main className="auth-shell"><section className="auth-card"><div className="auth-mark"><Scale size={30} /></div><h1>Configuração <em>pendente.</em></h1><p className="auth-error">O acesso ao banco ainda não está configurado. Verifique VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no ambiente de deploy.</p></section></main>;
   }
-  if (session?.user?.email?.toLowerCase() === ADMIN_EMAIL && session.user.app_metadata?.role === 'admin') {
-    return <Dashboard onSignOut={handleSignOut} email={session.user.email} />;
+  const sessionRole = session?.user?.app_metadata?.role;
+  const isAdmin = sessionRole === 'admin' && session?.user?.email?.toLowerCase() === ADMIN_EMAIL;
+  if (session?.user && (isAdmin || sessionRole === 'viewer')) {
+    return <Dashboard onSignOut={handleSignOut} email={session.user.email} isAdmin={isAdmin} />;
   }
   return <LoginScreen onLogin={handleLogin} busy={busy} error={error} />;
 }
