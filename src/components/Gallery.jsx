@@ -1,8 +1,7 @@
 import React from 'react';
-import heic2any from 'heic2any';
 import { supabase } from '../lib/supabase';
 import { optimizePhoto, createVideoThumbnail, sha256File, formatBytes } from '../lib/media-optimizer';
-import ArchiveImporter from './ArchiveImporter';
+const ArchiveImporter = React.lazy(() => import('./ArchiveImporter'));
 import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, Tags, CheckSquare, Square, Users, Save } from 'lucide-react';
 
 const BUCKET = 'tribunal-gallery';
@@ -36,6 +35,7 @@ function HeicPreview({ src, alt }) {
         const response = await fetch(src);
         if (!response.ok) throw new Error('Falha ao buscar HEIC');
         const original = await response.blob();
+        const { default: heic2any } = await import('heic2any');
         const converted = await heic2any({ blob: original, toType: 'image/jpeg', quality: 0.88 });
         const jpeg = Array.isArray(converted) ? converted[0] : converted;
         objectUrl = URL.createObjectURL(jpeg);
@@ -248,7 +248,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
       <p>{memberId ? 'Imagens associadas a este prontuário, conforme as marcações aprovadas no acervo.' : 'Fotografias e vídeos preservados como registros do grupo. Cada item conserva sua origem e seu estado de moderação.'}</p>
       <div className="masthead-meta"><span>ACERVO MODERADO</span><span>REGISTROS DE IMAGEM E VÍDEO</span>{isAdmin && <span>TRIAGEM ADMINISTRATIVA ATIVA</span>}</div>
     </div>
-    {isAdmin && !memberId && <ArchiveImporter onImported={load} />}
+    {isAdmin && !memberId && <React.Suspense fallback={<div className="empty-state"><LoaderCircle className="spin" size={18}/> CARREGANDO IMPORTADOR...</div>}><ArchiveImporter onImported={load} /></React.Suspense>}
     <div className="gallery-upload">
       <div className="gallery-upload-head"><ImagePlus size={22}/><div><strong>Contribuir com o arquivo</strong><small>Até 250 MB por arquivo · formatos variados de fotos e vídeos · publicação após aprovação</small></div></div>
       <input type="file" accept="image/*,video/*,.heic,.heif,.avif,.tif,.tiff,.bmp,.svg,.jxl,.raw,.cr2,.cr3,.nef,.arw,.dng,.orf,.rw2,.raf,.pef,.srw,.mp4,.m4v,.mov,.qt,.webm,.mkv,.avi,.mpg,.mpeg,.mpe,.mpv,.m2v,.3gp,.3g2,.ogv,.ogg,.wmv,.asf,.flv,.f4v,.vob,.mts,.m2ts,.ts,.mxf,.rm,.rmvb,.divx,.hevc,.h264,.h265" multiple onChange={(e) => setFiles([...e.target.files || []])} disabled={busy}/>
