@@ -1,7 +1,7 @@
 import React from 'react';
 import heic2any from 'heic2any';
 import { supabase } from '../lib/supabase';
-import { optimizePhoto, sha256File, formatBytes } from '../lib/media-optimizer';
+import { optimizePhoto, createVideoThumbnail, sha256File, formatBytes } from '../lib/media-optimizer';
 import ArchiveImporter from './ArchiveImporter';
 import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, Tags, CheckSquare, Square, Users, Save } from 'lucide-react';
 
@@ -120,8 +120,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
         if (duplicateError) throw duplicateError;
         if (duplicate?.length) continue;
         const optimized = mediaKind === 'image' ? await optimizePhoto(file) : {
-          main: file, thumbnail: null, contentType: file.type, extension: file.name.split('.').pop()?.toLowerCase() || 'mp4',
-          width: null, height: null,
+          main: file, ...(await createVideoThumbnail(file).catch(() => null)), contentType: file.type, extension: file.name.split('.').pop()?.toLowerCase() || 'mp4',
         };
         const id = crypto.randomUUID();
         const storagePath = `gallery/${id}.${optimized.extension}`;
@@ -253,7 +252,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
         return <article className="gallery-card" key={asset.id}>
           {isAdmin && filter === 'pending' && <label className="gallery-select-card"><input type="checkbox" checked={selectedAssets.includes(asset.id)} onChange={() => setSelectedAssets((old) => toggleValue(old, asset.id))}/> SELECIONAR PARA LOTE</label>}
           <a href={asset.mediaUrl} target="_blank" rel="noreferrer" className="gallery-media">
-            {asset.media_kind === 'image' ? (isHeicAsset(asset) && !asset.thumbnail_path ? <HeicPreview src={asset.mediaUrl} alt={asset.caption || asset.original_filename}/> : <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/>) : <div className="gallery-video"><Film size={36}/><span>VÍDEO</span></div>}
+            {asset.media_kind === 'image' ? (isHeicAsset(asset) && !asset.thumbnail_path ? <HeicPreview src={asset.mediaUrl} alt={asset.caption || asset.original_filename}/> : <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/>) : asset.thumbnail_path ? <a href={asset.mediaUrl} target="_blank" rel="noreferrer" className="gallery-video-thumb"><img src={asset.previewUrl} alt={asset.caption || asset.original_filename} loading="lazy"/><span><Film size={18}/> ASSISTIR VÍDEO</span></a> : <video className="gallery-video-player" src={asset.mediaUrl} controls preload="metadata" playsInline/>}
           </a>
           <div className="gallery-card-info"><strong>{asset.caption || asset.original_filename}</strong><small>{asset.media_kind.toUpperCase()} · {formatBytes(asset.file_size_bytes)} · {new Date(asset.created_at).toLocaleDateString('pt-BR')}</small>
             {isAdmin && <div className="gallery-individual-tags"><b><Tags size={14}/> QUEM APARECE NESTA FOTO?</b><div className="gallery-member-checks">{members.map((m) => <label key={m.id}><input type="checkbox" checked={draft.includes(m.id)} onChange={() => setTagDrafts((old) => ({...old,[asset.id]:toggleValue(draft,m.id)}))}/>{m.display_name}</label>)}</div><button type="button" className="gallery-save-tags" disabled={busy || !draft.length} onClick={() => saveTags([asset.id],draft)}><Save size={14}/> SALVAR PARTICIPANTES</button></div>}
