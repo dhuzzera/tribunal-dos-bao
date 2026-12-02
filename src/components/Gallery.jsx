@@ -71,6 +71,14 @@ export default function Gallery({ isAdmin, memberId = null }) {
   const [selectedAssets, setSelectedAssets] = React.useState([]);
   const [bulkMembers, setBulkMembers] = React.useState([]);
   const [tagDrafts, setTagDrafts] = React.useState({});
+  const [lightboxAsset, setLightboxAsset] = React.useState(null);
+
+  React.useEffect(() => {
+    if (!lightboxAsset) return undefined;
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setLightboxAsset(null); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [lightboxAsset]);
 
   async function load() {
     setLoading(true); setError('');
@@ -233,8 +241,13 @@ export default function Gallery({ isAdmin, memberId = null }) {
   const allVisibleSelected = assets.length > 0 && assets.every((asset) => selectedAssets.includes(asset.id));
 
   return <section className="gallery-area">
-    <div className="section-heading"><div><div className="eyebrow">04 / ARQUIVO FOTOGRÁFICO</div><h2>{memberId ? 'Aparições documentadas' : 'Galeria dos Bão'}</h2></div><span className="coming">ACERVO MODERADO</span></div>
-    {!memberId && <p className="section-intro">Fotos e vídeos enviados pelo grupo. Imagens são otimizadas no navegador antes do upload; cada registro pode ter vários participantes associados.</p>}
+    <div className="area-masthead evidence-masthead">
+      <div className="masthead-sticker"><Images size={19}/><span>PROVAS<br/>INDEXADAS</span></div>
+      <div className="eyebrow">SETOR 04 · ARQUIVO DE EVIDÊNCIAS</div>
+      <h1>{memberId ? <>Aparições <em>documentadas.</em></> : <>Sala de <em>evidências.</em></>}</h1>
+      <p>{memberId ? 'Imagens associadas a este prontuário, conforme as marcações aprovadas no acervo.' : 'Fotografias e vídeos preservados como registros do grupo. Cada item conserva sua origem e seu estado de moderação.'}</p>
+      <div className="masthead-meta"><span>ACERVO MODERADO</span><span>REGISTROS DE IMAGEM E VÍDEO</span>{isAdmin && <span>TRIAGEM ADMINISTRATIVA ATIVA</span>}</div>
+    </div>
     {isAdmin && !memberId && <ArchiveImporter onImported={load} />}
     <div className="gallery-upload">
       <div className="gallery-upload-head"><ImagePlus size={22}/><div><strong>Contribuir com o arquivo</strong><small>Até 250 MB por arquivo · formatos variados de fotos e vídeos · publicação após aprovação</small></div></div>
@@ -264,15 +277,24 @@ export default function Gallery({ isAdmin, memberId = null }) {
         const draft = tagDrafts[asset.id] ?? [...new Set([...approvedPeople, ...pendingPeople])];
         return <article className="gallery-card" key={asset.id}>
           {isAdmin && filter === 'pending' && <label className="gallery-select-card"><input type="checkbox" checked={selectedAssets.includes(asset.id)} onChange={() => setSelectedAssets((old) => toggleValue(old, asset.id))}/> SELECIONAR PARA LOTE</label>}
-          <a href={asset.mediaUrl} target="_blank" rel="noreferrer" className="gallery-media">
-            {asset.media_kind === 'image' ? (isHeicAsset(asset) && !asset.thumbnail_path ? <HeicPreview src={asset.mediaUrl} alt={asset.caption || asset.original_filename}/> : <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/>) : asset.thumbnail_path ? <a href={asset.mediaUrl} target="_blank" rel="noreferrer" className="gallery-video-thumb"><img src={asset.previewUrl} alt={asset.caption || asset.original_filename} loading="lazy"/><span><Film size={18}/> ASSISTIR VÍDEO</span></a> : <video className="gallery-video-player" src={asset.mediaUrl} controls preload="metadata" playsInline/>}
-          </a>
-          <div className="gallery-card-info"><strong>{asset.caption || asset.original_filename}</strong><small>{asset.media_kind.toUpperCase()} · {formatBytes(asset.file_size_bytes)} · {new Date(asset.created_at).toLocaleDateString('pt-BR')}</small>
+          <button type="button" className="gallery-media" onClick={() => setLightboxAsset(asset)} aria-label={`Ampliar ${asset.caption || asset.original_filename}`}>
+            {asset.media_kind === 'image' ? (isHeicAsset(asset) && !asset.thumbnail_path ? <HeicPreview src={asset.mediaUrl} alt={asset.caption || asset.original_filename}/> : <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/>) : asset.thumbnail_path ? <span className="gallery-video-thumb"><img src={asset.previewUrl} alt={asset.caption || asset.original_filename} loading="lazy"/><span><Film size={18}/> ASSISTIR VÍDEO</span></span> : <span className="gallery-video-thumb"><Film size={24}/><span>ASSISTIR VÍDEO</span></span>}
+          </button>
+          <div className="gallery-card-info"><div className="evidence-identification"><span>PROVA · {asset.id.slice(0,8).toUpperCase()}</span><b className={`evidence-state evidence-state-${asset.status}`}>{asset.status === 'approved' ? 'APROVADA' : asset.status === 'pending' ? 'EM ANÁLISE' : asset.status.toUpperCase()}</b></div><strong>{asset.caption || asset.original_filename}</strong><small>{asset.media_kind.toUpperCase()} · {formatBytes(asset.file_size_bytes)} · {new Date(asset.created_at).toLocaleDateString('pt-BR')}</small>
             {isAdmin && <div className="gallery-individual-tags"><b><Tags size={14}/> QUEM APARECE NESTA FOTO?</b><div className="gallery-member-checks">{members.map((m) => <label key={m.id}><input type="checkbox" checked={draft.includes(m.id)} onChange={() => setTagDrafts((old) => ({...old,[asset.id]:toggleValue(draft,m.id)}))}/>{m.display_name}</label>)}</div><button type="button" className="gallery-save-tags" disabled={busy || !draft.length} onClick={() => saveTags([asset.id],draft)}><Save size={14}/> SALVAR PARTICIPANTES</button></div>}
             {!isAdmin && asset.people.filter((p) => p.status === 'approved').length > 0 && <small>Participantes associados: {asset.people.filter((p) => p.status === 'approved').map((p) => members.find((m) => m.id === p.member_id)?.display_name).filter(Boolean).join(', ')}</small>}
             {isAdmin && filter==='pending' && <div className="gallery-moderation"><button type="button" onClick={()=>moderateMany('approved',[asset.id])}><CheckCircle2 size={15}/> APROVAR</button><button type="button" onClick={()=>moderateMany('rejected',[asset.id])}><XCircle size={15}/> REJEITAR</button></div>}
           </div>
         </article>;
       })}</div>}
+    {lightboxAsset && <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada" onMouseDown={(event) => { if (event.target === event.currentTarget) setLightboxAsset(null); }}>
+      <button type="button" className="lightbox-close" onClick={() => setLightboxAsset(null)} aria-label="Fechar visualização">×</button>
+      <div className="lightbox-content">
+        {lightboxAsset.media_kind === 'image'
+          ? (isHeicAsset(lightboxAsset) && !lightboxAsset.thumbnail_path ? <HeicPreview src={lightboxAsset.mediaUrl} alt={lightboxAsset.caption || lightboxAsset.original_filename}/> : <img src={lightboxAsset.previewUrl || lightboxAsset.mediaUrl} alt={lightboxAsset.caption || lightboxAsset.original_filename}/> )
+          : <video src={lightboxAsset.mediaUrl} controls autoPlay playsInline />}
+        <p>{lightboxAsset.caption || lightboxAsset.original_filename}</p>
+      </div>
+    </div>}
   </section>;
 }

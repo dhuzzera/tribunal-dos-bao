@@ -2,7 +2,10 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Scale, Search, Shield, Users, MessageSquare, Trophy, FolderOpen, Images,
-  Gavel, ArrowUpRight, LockKeyhole, LogOut, LoaderCircle, RefreshCw
+  Gavel, ArrowUpRight, LockKeyhole, LogOut, LoaderCircle, RefreshCw,
+  Activity, Fingerprint, FileWarning, Archive, Database, ClipboardList, Radio,
+  BadgeCheck, ScanLine, ChevronRight, ShieldAlert, Clock3, Camera, BookOpenCheck,
+  LayoutDashboard, FileStack
 } from 'lucide-react';
 import { supabase, supabaseConfigError } from './lib/supabase';
 import Importer from './components/Importer';
@@ -144,220 +147,124 @@ function Dashboard({ onSignOut, email, isAdmin }) {
   }, []);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell operations-shell">
       <aside className="sidebar">
-        <a className="brand" href="#inicio">
-          <span className="brand-mark"><Scale size={22} /></span>
-          <span><b>TRIBUNAL</b><small>DOS BÃO · DESDE SEMPRE</small></span>
+        <a className="brand" href="#inicio" onClick={(event) => { event.preventDefault(); setActiveArea('inicio'); }}>
+          <span className="brand-mark"><Scale size={24}/><i>TD</i></span>
+          <span className="brand-wordmark"><b>TRIBUNAL</b><small>DOS BÃO · ARQUIVO CENTRAL</small></span>
         </a>
-        <div className="side-label">NAVEGAÇÃO</div>
-        <nav>
-          <button className={activeArea === 'inicio' ? 'active' : ''} onClick={() => setActiveArea('inicio')}><FolderOpen size={17} /> Visão geral</button>
-          <button className={activeArea === 'grupos' ? 'active' : ''} onClick={() => setActiveArea('grupos')}><Users size={17} /> Grupos</button>
-          <button className={activeArea === 'dossies' ? 'active' : ''} onClick={() => setActiveArea('dossies')}><FolderOpen size={17} /> Dossiês</button>
-          <button className={activeArea === 'galeria' ? 'active' : ''} onClick={() => setActiveArea('galeria')}><Images size={17} /> Galeria</button>
-          <button className={activeArea === 'ranking' ? 'active' : ''} onClick={() => setActiveArea('ranking')}><Trophy size={17} /> Rankings</button>
-          {isAdmin && <button className={activeArea === 'importacao' ? 'active' : ''} onClick={() => setActiveArea('importacao')}><MessageSquare size={17} /> Importação</button>}
-          <button className={activeArea === 'regras' ? 'active' : ''} onClick={() => setActiveArea('regras')}><Shield size={17} /> Regras do arquivo</button>
+        <div className="identity-slip"><span>IDENTIFICAÇÃO DO ARQUIVO</span><strong>TD<span>—</span>001 <small>BR</small></strong><i>ACESSO RESERVADO</i></div>
+        <div className="side-label"><span>01</span> SETORES DO TRIBUNAL</div>
+        <nav aria-label="Setores do tribunal">
+          <button className={activeArea === 'inicio' ? 'active' : ''} onClick={() => setActiveArea('inicio')}><LayoutDashboard size={17}/><span>Sala de operações</span><small>01</small></button>
+          <button className={activeArea === 'grupos' ? 'active' : ''} onClick={() => setActiveArea('grupos')}><Archive size={17}/><span>Arquivos de grupo</span><small>{number(data.stats.groups)}</small></button>
+          <button className={activeArea === 'dossies' ? 'active' : ''} onClick={() => setActiveArea('dossies')}><Fingerprint size={17}/><span>Dossiês pessoais</span><small>{number(data.stats.dossiers)}</small></button>
+          <button className={activeArea === 'galeria' ? 'active' : ''} onClick={() => setActiveArea('galeria')}><Camera size={17}/><span>Sala de evidências</span><small>04</small></button>
+          <button className={activeArea === 'ranking' ? 'active' : ''} onClick={() => setActiveArea('ranking')}><ShieldAlert size={17}/><span>Procurados do mês</span><small>05</small></button>
+          {isAdmin && <button className={activeArea === 'importacao' ? 'active' : ''} onClick={() => setActiveArea('importacao')}><FileStack size={17}/><span>Entrada de provas</span><small>ADM</small></button>}
+          <button className={activeArea === 'regras' ? 'active' : ''} onClick={() => setActiveArea('regras')}><BookOpenCheck size={17}/><span>Protocolo interno</span><small>06</small></button>
         </nav>
-        <div className="sidebar-bottom">
-          <div className="seal"><Gavel size={19} /><span>JUSTIÇA<br />SEJA FEITA</span></div>
-          <p>Um arquivo feito pelos Bão, para os Bão.</p>
-          <small>EDIÇÃO 2026 · VERSÃO 1.1</small>
-        </div>
+        <div className="sidebar-spacer"/>
+        <div className="sidebar-case-note"><div className="case-note-top"><Radio size={14}/><span>LINHA SEGURA</span><i/></div><strong>O arquivo não esquece.</strong><p>Histórias preservadas. Julgamentos fictícios. Amizade de verdade.</p></div>
+        <div className="sidebar-footer"><span>TRIBUNAL DOS BÃO</span><span>EDIÇÃO 01 <i>·</i> BR</span></div>
       </aside>
 
       <main id="inicio" className="main-content">
         <header className="topbar">
-          <div className="breadcrumb">TRIBUNAL DOS BÃO <span>/</span> {({inicio:'VISÃO GERAL',grupos:'GRUPOS',dossies:'DOSSIÊS',galeria:'GALERIA',ranking:'RANKINGS',importacao:'IMPORTAÇÃO',regras:'REGRAS'})[activeArea]}</div>
-          <div className="admin-session">
-            <span>{isAdmin ? `ADMIN · ${email}` : `CONSULTA · ${email}`}</span>
-            <button type="button" onClick={onSignOut} aria-label="Sair"><LogOut size={15} /> SAIR</button>
-          </div>
+          <div className="topbar-context"><span className="topbar-overline">SEDE · ARQUIVO CENTRAL</span><div className="breadcrumb"><span>TRIBUNAL</span><i>/</i>{({inicio:'SALA DE OPERAÇÕES',grupos:'ARQUIVOS DE GRUPO',dossies:'DOSSIÊS PESSOAIS',galeria:'SALA DE EVIDÊNCIAS',ranking:'PROCURADOS DO MÊS',importacao:'ENTRADA DE PROVAS',regras:'PROTOCOLO INTERNO'})[activeArea]}</div></div>
+          <div className="topbar-right"><span className="secure-status"><i/>{dataError ? 'SINAL INTERROMPIDO' : loading ? 'SINCRONIZANDO' : 'CANAL SEGURO'}</span><span className="session-chip"><span className="session-avatar">{(email || '?').slice(0,1).toUpperCase()}</span><span><b>{isAdmin ? 'ADMINISTRADOR' : 'CONSULTA'}</b><small>{email}</small></span></span><button className="signout-button" type="button" onClick={onSignOut} aria-label="Sair da sessão"><LogOut size={16}/><span>SAIR</span></button></div>
         </header>
 
-        {activeArea === 'inicio' && <>
-        <section className="hero">
-          <div className="hero-copy">
-            <div className="eyebrow"><span /> DOCUMENTO OFICIAL Nº 001/2026</div>
-            <h1>A verdade sempre<br /><em>aparece no grupo.</em></h1>
-            <p>Bem-vindo ao Tribunal dos Bão. Aqui, as histórias são registradas, as provas são preservadas e ninguém está acima da zoeira.</p>
-            <button className="hero-link" type="button" onClick={() => setActiveArea('grupos')}>EXPLORAR OS ARQUIVOS <ArrowUpRight size={16} /></button>
-          </div>
-          <div className="hero-stamp">
-            <div className="stamp-ring">
-              <Scale size={46} /><span>TRIBUNAL<br />DOS BÃO</span><small>INSTITUÍDO EM 2026</small>
+        {activeArea === 'inicio' && <section className="operations-dashboard page-enter">
+          {dataError && <div className="data-alert" role="alert"><strong>Falha ao consultar o acervo.</strong><span>{dataError}</span><button type="button" onClick={() => loadDashboard({ silent: true })}>TENTAR NOVAMENTE</button></div>}
+          <div className="control-room-hero">
+            <div className="hero-backprint">CENTRAL<br/>TD—001</div>
+            <div className="hero-main-copy">
+              <div className="eyebrow docket-eyebrow"><span className="record-dot"/> CENTRAL DE OPERAÇÕES <i>·</i> ACESSO RESTRITO</div>
+              <div className="hero-kicker"><span>RELATÓRIO DE INTELIGÊNCIA</span><span>TRIBUNAL · BR</span></div>
+              <h1>O grupo fala.<br/><em>O arquivo registra.</em></h1>
+              <p>Conversas, histórias e provas reunidas em um só lugar. Entre por sua conta — aqui a memória do grupo tem ata, carimbo e um leve senso de justiça.</p>
+              <div className="hero-actions"><button className="primary-command" type="button" onClick={() => setActiveArea('dossies')}><Fingerprint size={16}/> ABRIR DOSSIÊS <ChevronRight size={15}/></button><button className="secondary-command" type="button" onClick={() => setActiveArea('galeria')}><Camera size={16}/> VER EVIDÊNCIAS</button></div>
             </div>
-          </div>
-        </section>
-
-        {dataError && (
-          <div className="data-alert" role="alert">
-            <strong>Falha ao consultar o acervo.</strong>
-            <span>{dataError}</span>
-            <button type="button" onClick={() => loadDashboard({ silent: true })}>TENTAR NOVAMENTE</button>
-          </div>
-        )}
-
-        <section className="stats">
-          <article>
-            <span className="stat-icon"><MessageSquare size={18} /></span>
-            <div><small>MENSAGENS NO ACERVO</small><strong>{loading ? '—' : number(data.stats.messages)}</strong><label>Mensagens efetivamente importadas</label></div>
-          </article>
-          <article>
-            <span className="stat-icon"><Users size={18} /></span>
-            <div><small>GRUPOS ARQUIVADOS</small><strong>{loading ? '—' : number(data.stats.groups)}</strong><label>Grupos cadastrados no banco</label></div>
-          </article>
-          <article>
-            <span className="stat-icon"><FolderOpen size={18} /></span>
-            <div><small>DOSSIÊS INDIVIDUAIS</small><strong>{loading ? '—' : number(data.stats.dossiers)}</strong><label>{number(data.stats.members)} participantes cadastrados</label></div>
-          </article>
-        </section>
-
-        </>}
-        {activeArea === 'grupos' && <section id="arquivos" className="section area-page">
-          <div className="section-heading">
-            <div><div className="eyebrow">01 / ACERVO DIGITAL</div><h2>Os arquivos do caso</h2></div>
-            <button className="search-button" type="button" onClick={() => loadDashboard({ silent: true })} disabled={refreshing}>
-              {refreshing ? <LoaderCircle className="spin" size={16} /> : <RefreshCw size={16} />}
-              {refreshing ? 'ATUALIZANDO' : 'ATUALIZAR ACERVO'}
-            </button>
+            <aside className="command-file">
+              <div className="command-file-head"><span><i/> ARQUIVO ATIVO</span><span>TD / CENTRAL</span></div>
+              <div className="command-seal"><div className="seal-orbit seal-orbit-a"/><div className="seal-orbit seal-orbit-b"/><div className="seal-center"><Scale size={38}/><b>TD</b></div><span className="seal-word seal-word-top">TRIBUNAL DOS BÃO</span><span className="seal-word seal-word-bottom">ARQUIVO · RESERVADO</span></div>
+              <div className="command-file-foot"><span>CLASSIFICAÇÃO</span><strong>CONFIDENCIAL <i>●</i></strong></div>
+              <div className="stamp-overlap">USO INTERNO<br/>DOS BÃO</div>
+            </aside>
+            <div className="hero-bottomline"><span>O HUMOR É FICTÍCIO. A MEMÓRIA É NOSSA.</span><span>INTEGRIDADE DO ACERVO <b>●</b></span></div>
           </div>
 
-          {loading ? (
-            <div className="empty-state"><LoaderCircle className="spin" size={20} /> CONSULTANDO OS ARQUIVOS...</div>
-          ) : data.groups.length === 0 ? (
-            <div className="empty-state">Nenhum grupo cadastrado no banco de dados.</div>
-          ) : (
-            <div className="group-grid">
-              {data.groups.map((group, index) => (
-                <article className="group-card" key={group.id}>
-                  <div className="group-top">
-                    <span className="file-icon"><FolderOpen size={20} /></span>
-                    <span className="file-type">{index === 0 ? 'ARQUIVO DO TRIBUNAL' : 'ARQUIVO DO TRIBUNAL'}</span>
-                  </div>
-                  <div className="group-monogram">{group.name.toLowerCase().includes('família') ? 'F' : 'S'}</div>
-                  <h3>{group.name}</h3>
-                  <p>{group.description || 'Grupo cadastrado no acervo oficial.'}</p>
-                  <div className="group-footer">
-                    <span><MessageSquare size={14} /> {number(group.messageCount)} mensagens</span>
-                    <span className={group.messageCount > 0 ? 'imported' : 'soon'}>
-                      {group.messageCount > 0 ? 'DADOS IMPORTADOS' : 'AGUARDANDO IMPORTAÇÃO'}
-                    </span>
-                  </div>
-                  {group.source_file_name && <small className="source-file">ORIGEM: {group.source_file_name}</small>}
-                </article>
-              ))}
-            </div>
-          )}
+          <div className="section-ruler"><span><b>01</b> LEITURA DO ACERVO</span><span className="ruler-line"/><span><Clock3 size={13}/> DADOS EM TEMPO REAL</span></div>
+          <section className="metrics-board" aria-label="Indicadores do acervo">
+            <article className="metric-tile"><div className="metric-visual"><MessageSquare size={17}/><span>REGISTRO</span></div><small>FALAS ARQUIVADAS</small><strong>{loading ? '—' : number(data.stats.messages)}</strong><span className="metric-caption">mensagens importadas</span><span className="metric-index">01</span></article>
+            <article className="metric-tile"><div className="metric-visual"><Archive size={17}/><span>SETOR</span></div><small>GRUPOS NO ARQUIVO</small><strong>{loading ? '—' : number(data.stats.groups)}</strong><span className="metric-caption">fontes catalogadas</span><span className="metric-index">02</span></article>
+            <article className="metric-tile"><div className="metric-visual"><Fingerprint size={17}/><span>IDENTIDADES</span></div><small>PARTICIPANTES</small><strong>{loading ? '—' : number(data.stats.members)}</strong><span className="metric-caption">nomes encontrados nos registros</span><span className="metric-index">03</span></article>
+            <article className="metric-tile metric-tile-highlight"><div className="metric-visual"><FileWarning size={17}/><span>DOSSIÊ</span></div><small>PASTAS INDIVIDUAIS</small><strong>{loading ? '—' : number(data.stats.dossiers)}</strong><span className="metric-caption">fichas existentes no acervo</span><span className="metric-index">04</span></article>
+          </section>
+
+          <div className="dashboard-lower-grid">
+            <section className="briefing-panel dossier-briefing">
+              <div className="panel-heading"><div><div className="eyebrow">02 / IDENTIFICAÇÃO</div><h2>Prontuários em destaque</h2></div><button type="button" className="text-command" onClick={() => setActiveArea('dossies')}>VER TODOS <ArrowUpRight size={14}/></button></div>
+              {loading ? <div className="empty-state"><LoaderCircle className="spin" size={18}/> INDEXANDO OS PRONTUÁRIOS...</div> : data.dossiers.length ? <div className="featured-dossier-list">{data.dossiers.slice(0,3).map((dossier,index) => <button className="featured-dossier" type="button" key={dossier.id} onClick={() => { setActiveArea('dossies'); openDossier(dossier); }}>
+                <span className="featured-photo">{dossier.coverUrl ? <img src={dossier.coverUrl} alt=""/> : <Fingerprint size={27}/>}<i>#{String(index+1).padStart(2,'0')}</i></span>
+                <span className="featured-person"><small>FICHA · {dossier.id.slice(0,8).toUpperCase()}</small><strong>{dossier.members?.display_name || dossier.title.replace('Dossiê — ','')}</strong><span>{dossier.verdict || 'STATUS NÃO DEFINIDO'}</span></span>
+                <span className="featured-status">{dossier.is_published ? 'PUBLICADO' : 'RESTRITO'}<ChevronRight size={15}/></span>
+              </button>)}</div> : <div className="empty-state"><Fingerprint size={18}/> Nenhum dossiê cadastrado no banco.</div>}
+            </section>
+            <section className="briefing-panel group-briefing">
+              <div className="panel-heading"><div><div className="eyebrow">03 / LINHAS DE ORIGEM</div><h2>Grupos catalogados</h2></div><button type="button" className="text-command" onClick={() => setActiveArea('grupos')}>ACESSAR <ArrowUpRight size={14}/></button></div>
+              {loading ? <div className="empty-state"><LoaderCircle className="spin" size={18}/> LENDO OS ARQUIVOS...</div> : data.groups.length ? <div className="group-brief-list">{data.groups.slice(0,4).map((group,index) => <button className="group-brief-row" type="button" key={group.id} onClick={() => setActiveArea('grupos')}><span className="group-file-glyph"><Archive size={16}/></span><span className="group-brief-name"><small>FONTE {String(index+1).padStart(2,'0')}</small><strong>{group.name}</strong></span><span className="group-brief-count">{number(group.messageCount)} <small>MSG</small></span></button>)}</div> : <div className="empty-state"><Archive size={18}/> Nenhum grupo cadastrado no banco.</div>}
+              <div className="panel-footnote"><Database size={13}/> INDICADORES CALCULADOS DOS REGISTROS REAIS</div>
+            </section>
+          </div>
+          <footer className="dashboard-footer"><span>TRIBUNAL DOS BÃO <i>·</i> ARQUIVO VIVO</span><span>FICÇÃO NA ESTÉTICA. VERDADE NOS REGISTROS.</span></footer>
         </section>}
 
-        {isAdmin && activeArea === 'importacao' && <section className="area-page"><Importer onImported={() => loadDashboard({ silent: true })} /></section>}
+        {activeArea === 'grupos' && <section id="arquivos" className="area-page page-enter">
+          <div className="area-masthead dossier-masthead group-masthead"><div className="masthead-sticker"><Archive size={20}/><span>ORIGINAIS<br/>PRESERVADOS</span></div><div className="eyebrow">SETOR 01 · REGISTROS DE ORIGEM</div><h1>Arquivos <em>de grupo</em></h1><p>Fontes originais que deram origem ao arquivo central. Cada conversa permanece vinculada ao seu grupo de origem.</p><div className="masthead-meta"><span>{number(data.stats.groups)} GRUPOS NO ACERVO</span><span>{number(data.stats.messages)} MENSAGENS REGISTRADAS</span></div></div>
+          <div className="section-heading"><div><div className="eyebrow">CATÁLOGO DOCUMENTAL</div><h2>Os arquivos do caso</h2></div><button className="search-button" type="button" onClick={() => loadDashboard({ silent: true })} disabled={refreshing}>{refreshing ? <LoaderCircle className="spin" size={16}/> : <RefreshCw size={16}/>} {refreshing ? 'ATUALIZANDO' : 'ATUALIZAR ACERVO'}</button></div>
+          {loading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> CONSULTANDO OS ARQUIVOS...</div> : data.groups.length === 0 ? <div className="empty-state">Nenhum grupo cadastrado no banco de dados.</div> : <div className="group-grid archive-group-grid">{data.groups.map((group,index) => <article className="group-card archive-group-card" key={group.id}><div className="group-card-label"><span><Archive size={15}/> CAIXA DE PROVAS</span><b>G-{String(index+1).padStart(3,'0')}</b></div><div className="group-monogram">{group.name.toLowerCase().includes('família') ? 'F' : 'S'}</div><div className="group-card-body"><div className="eyebrow">ARQUIVO ORIGINAL</div><h3>{group.name}</h3><p>{group.description || 'Grupo cadastrado no acervo oficial.'}</p></div><div className="group-card-stats"><div><strong>{number(group.messageCount)}</strong><small>MENSAGENS</small></div><span className={group.messageCount > 0 ? 'imported' : 'soon'}><i/>{group.messageCount > 0 ? 'IMPORTADO' : 'AGUARDANDO'}</span></div>{group.source_file_name && <small className="source-file">ORIGEM: {group.source_file_name}</small>}<div className="card-corner-mark">TD · REGISTRO</div></article>)}</div>}
+        </section>}
 
-        
-        {activeArea === 'dossies' && <section id="dossies" className="section area-page">
-          <div className="dossier-masthead">
-            <div className="eyebrow">EDIÇÃO ESPECIAL · ARQUIVO DOS BÃO</div>
-            <h2>O QUE DIZEM<br/><em>OS AUTOS?</em></h2>
-            <p>Perfis, registros e histórias preservadas do nosso grupo. A zoeira é editorial; os dados são do acervo.</p>
-            <div className="masthead-meta"><span>15 PARTICIPANTES OFICIAIS</span><span>ARQUIVO EM REVISÃO</span></div>
-            <div className="byline">MATÉRIA FEITA PELO <strong>BIRO BIRO</strong> · IA DO EDU</div>
-          </div>
-          <div className="section-heading">
-            <div><div className="eyebrow">02 / REGISTROS INDIVIDUAIS</div><h2>Dossiês dos participantes</h2></div>
-            <span className="coming">RASCUNHOS PRIVADOS</span>
-          </div>
+        {isAdmin && activeArea === 'importacao' && <section className="area-page page-enter"><div className="area-masthead"><div className="eyebrow">SETOR 06 · ADMISSÃO DE DOCUMENTOS</div><h1>Entrada de <em>provas.</em></h1><p>Importação administrativa de conversas originais. A lógica de deduplicação, processamento e gravação permanece inalterada.</p></div><Importer onImported={() => loadDashboard({ silent: true })}/></section>}
+
+        {activeArea === 'dossies' && <section id="dossies" className="section area-page dossier-room page-enter">
+          <div className="area-masthead dossier-masthead"><div className="masthead-sticker"><Fingerprint size={22}/><span>FICHA<br/>INDIVIDUAL</span></div><div className="eyebrow">SETOR 02 · PRONTUÁRIOS DO ARQUIVO</div><h1>O que dizem <em>os autos?</em></h1><p>Registros e histórias preservados dos participantes. A estética é de investigação; o julgamento é brincadeira entre amigos.</p><div className="masthead-meta"><span>{loading ? '—' : number(data.stats.members)} IDENTIDADES NO ARQUIVO</span><span>{number(data.stats.dossiers)} DOSSIÊS REGISTRADOS</span></div><div className="byline">REGISTRO LÚDICO <strong>·</strong> DADOS ORIGINAIS DO ACERVO</div></div>
           {!selectedDossier ? <>
-            <p className="section-intro">Abra uma ficha para ler evidências selecionadas e consultar as 50 mensagens mais recentes vinculadas ao participante.</p>
-            <label className="dossier-search"><Search size={18}/><input value={dossierSearch} onChange={(event) => setDossierSearch(event.target.value)} placeholder="Buscar participante no arquivo..." /></label>
-            {loading ? <div className="empty-state"><LoaderCircle className="spin" size={20} /> ORGANIZANDO OS DOSSIÊS...</div> : data.dossiers.length === 0 ? <div className="empty-state">Nenhum dossiê cadastrado.</div> :
-              <div className="group-grid dossier-grid">{data.dossiers.filter((dossier) => (dossier.members?.display_name || dossier.title).toLowerCase().includes(dossierSearch.toLowerCase())).map((dossier, index) => <button className="group-card dossier-card dossier-open" key={dossier.id} type="button" onClick={() => openDossier(dossier)}>
-                <div className={"dossier-card-art " + (dossier.coverUrl ? 'has-cover' : '')} style={dossier.coverUrl ? {backgroundImage: 'linear-gradient(180deg,transparent,#100d10bb),url("' + dossier.coverUrl + '")'} : undefined}><span>ARQUIVO Nº {String(index + 1).padStart(3,'0')}</span><FolderOpen size={25}/></div>
-                <div className="group-top"><span className="file-icon"><FolderOpen size={20} /></span><span className="file-type">ABRIR DOSSIÊ <ArrowUpRight size={13} /></span></div>
-                <h3>{dossier.members?.display_name || dossier.title.replace("Dossiê — ", "")}</h3><p>{dossier.summary || "Registro individual do acervo."}</p>
-                <div className="group-footer"><span><Shield size={14} /> Veredito pendente</span><span className="soon">{dossier.is_published ? "PUBLICADO" : "RASCUNHO"}</span></div>
-              </button>)}</div>}
+            <div className="section-heading dossier-heading"><div><div className="eyebrow">FICHÁRIO · ACESSO INTERNO</div><h2>Prontuários individuais</h2></div><span className="coming"><LockKeyhole size={12}/> {number(data.dossiers.filter((item) => !item.is_published).length)} RESTRITOS</span></div>
+            <div className="dossier-tools"><p className="section-intro">Abra uma ficha para consultar evidências selecionadas e as 50 mensagens mais recentes vinculadas ao participante.</p><label className="dossier-search"><Search size={17}/><input value={dossierSearch} onChange={(event) => setDossierSearch(event.target.value)} placeholder="Localizar registro por nome..."/><kbd>BUSCA</kbd></label></div>
+            {loading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> INDEXANDO PRONTUÁRIOS...</div> : data.dossiers.length === 0 ? <div className="empty-state">Nenhum dossiê cadastrado.</div> : data.dossiers.filter((dossier) => (dossier.members?.display_name || dossier.title).toLowerCase().includes(dossierSearch.toLowerCase())).length === 0 ? <div className="empty-state">Nenhum registro corresponde a essa busca.</div> : <div className="mugshot-grid">{data.dossiers.filter((dossier) => (dossier.members?.display_name || dossier.title).toLowerCase().includes(dossierSearch.toLowerCase())).map((dossier,index) => <button className="mugshot-file" key={dossier.id} type="button" onClick={() => openDossier(dossier)}>
+              <div className="mugshot-file-top"><span>FICHA DE IDENTIFICAÇÃO</span><span>TD—{dossier.id.slice(0,6).toUpperCase()}</span></div>
+              <div className="mugshot-photo-wrap">{dossier.coverUrl ? <img className="mugshot-photo" src={dossier.coverUrl} alt={`Retrato de ${dossier.members?.display_name || dossier.title}`}/> : <div className="mugshot-placeholder"><Fingerprint size={46}/><span>SEM FOTOGRAFIA<br/>NO ACERVO</span></div>}<div className="mugshot-overlay-lines"/><div className="mugshot-photo-caption"><span>REGISTRO LÚDICO</span><b>#{String(index+1).padStart(3,'0')}</b></div><span className="mugshot-stamp">{dossier.is_published ? 'PUBLICADO' : 'RESTRITO'}</span></div>
+              <div className="mugshot-details"><div className="mugshot-name-row"><div><small>NOME NO ARQUIVO</small><strong>{dossier.members?.display_name || dossier.title.replace('Dossiê — ','')}</strong></div><ChevronRight size={17}/></div><p>{dossier.summary || 'Registro individual do acervo.'}</p><div className="mugshot-record-grid"><span><small>VEREDITO</small><b>{dossier.verdict || 'NÃO DEFINIDO'}</b></span><span><small>PONTUAÇÃO</small><b>{dossier.score == null ? '—' : number(dossier.score)}</b></span></div></div>
+              <div className="mugshot-file-foot"><span><ScanLine size={12}/> DOSSIÊ · {dossier.id.slice(0,8).toUpperCase()}</span><span>ABRIR FICHA <ArrowUpRight size={12}/></span></div>
+            </button>)}</div>}
           </> : <>
-            <button className="profile-back" type="button" onClick={() => {setSelectedDossier(null);setProfileTab('evidencias');}}>← VOLTAR À EDIÇÃO</button>
-            <div className="profile-cover">
-              <div className={'profile-cover-image ' + (selectedDossier.coverUrl ? 'has-cover' : '')} style={selectedDossier.coverUrl ? {backgroundImage: 'linear-gradient(90deg,#100d10 0%,#100d10aa 42%,#100d1088 60%,transparent),url("' + selectedDossier.coverUrl + '")'} : undefined}/>
-              <div className="profile-cover-copy"><div className="eyebrow">DOSSIÊ INDIVIDUAL · REGISTRO DO PARTICIPANTE</div><div className="profile-kicker">ARQUIVO ESPECIAL</div><h2>{selectedDossier.members?.display_name || selectedDossier.title}</h2><p>{selectedDossier.summary?.split('\n')[0] || "Um perfil em construção a partir dos registros do grupo."}</p><span className="coming">{selectedDossier.is_published ? "PUBLICADO" : "ACERVO PRIVADO"}</span><div className="profile-byline">MATÉRIA FEITA PELO <strong>BIRO BIRO</strong> · IA DO EDU</div></div>
-              <div className="profile-cover-number">Nº<br/>{selectedDossier.id.slice(0,4).toUpperCase()}</div>
+            <button className="profile-back" type="button" onClick={() => {setSelectedDossier(null);setProfileTab('evidencias');}}><ChevronRight size={14}/> VOLTAR AO FICHÁRIO</button>
+            <div className="booking-record">
+              <div className="booking-record-bar"><span><i/> FICHA INDIVIDUAL · ACESSO RESERVADO</span><span>REGISTRO TD—{selectedDossier.id.slice(0,8).toUpperCase()}</span></div>
+              <div className="booking-record-body"><div className="booking-photo-panel"><div className="booking-photo-label"><span>IDENTIFICAÇÃO</span><span>01 / 01</span></div><div className="booking-photo-frame">{selectedDossier.coverUrl ? <img src={selectedDossier.coverUrl} alt={`Retrato de ${selectedDossier.members?.display_name || selectedDossier.title}`}/> : <div className="mugshot-placeholder"><Fingerprint size={54}/><span>RETRATO NÃO<br/>CADASTRADO</span></div>}<div className="photo-measure">TD · {selectedDossier.id.slice(0,6).toUpperCase()}</div></div><span className="booking-photo-disclaimer">PRONTUÁRIO FICTÍCIO · BRINCADEIRA ENTRE AMIGOS</span></div>
+                <div className="booking-profile"><div className="eyebrow">ARQUIVO CENTRAL <i>·</i> DOSSIÊ DE PARTICIPANTE</div><div className="profile-kicker">IDENTIFICAÇÃO DO REGISTRO</div><h2>{selectedDossier.members?.display_name || selectedDossier.title}</h2><p>{selectedDossier.summary?.split('\n')[0] || 'Registro individual do acervo.'}</p><div className="booking-status-row"><span className={selectedDossier.is_published ? 'status-tag published' : 'status-tag restricted'}><i/>{selectedDossier.is_published ? 'PUBLICADO' : 'ACESSO RESTRITO'}</span><span className="status-tag"><Shield size={12}/>{selectedDossier.verdict || 'STATUS NÃO DEFINIDO'}</span></div><div className="booking-facts"><span><small>REGISTRO</small><b>TD—{selectedDossier.id.slice(0,8).toUpperCase()}</b></span><span><small>PONTUAÇÃO NO ACERVO</small><b>{selectedDossier.score == null ? '—' : number(selectedDossier.score)}</b></span><span><small>PARTICIPANTE</small><b>{selectedDossier.members?.display_name || 'Não identificado'}</b></span></div><div className="booking-watermark">ARQUIVO<br/>CENTRAL</div></div>
+              </div><div className="booking-record-foot"><span>DOCUMENTO DE CARÁTER LÚDICO</span><span>FATOS E MÉTRICAS VINCULADOS AOS REGISTROS REAIS</span></div>
             </div>
-            <div className="profile-tabs" role="tablist" aria-label="Seções do dossiê">
-              <button className={profileTab==='evidencias'?'active':''} onClick={()=>setProfileTab('evidencias')} type="button">Evidências <span>{profileData.evidence.length}</span></button>
-              <button className={profileTab==='mensagens'?'active':''} onClick={()=>setProfileTab('mensagens')} type="button">Histórico <span>{profileData.messages.length}</span></button>
-              <button className={profileTab==='ficha'?'active':''} onClick={()=>setProfileTab('ficha')} type="button">Ficha editorial</button>
-              <button className={profileTab==='galeria'?'active':''} onClick={()=>setProfileTab('galeria')} type="button">Fotos <span>+</span></button>
-            </div>
+            <div className="profile-tabs" role="tablist" aria-label="Seções do dossiê"><button className={profileTab==='evidencias'?'active':''} onClick={()=>setProfileTab('evidencias')} type="button"><FileWarning size={15}/> Evidências <span>{profileData.evidence.length}</span></button><button className={profileTab==='mensagens'?'active':''} onClick={()=>setProfileTab('mensagens')} type="button"><MessageSquare size={15}/> Histórico <span>{profileData.messages.length}</span></button><button className={profileTab==='ficha'?'active':''} onClick={()=>setProfileTab('ficha')} type="button"><ClipboardList size={15}/> Ficha editorial</button><button className={profileTab==='galeria'?'active':''} onClick={()=>setProfileTab('galeria')} type="button"><Camera size={15}/> Fotos <span>+</span></button></div>
             {profileError && <div className="data-alert" role="alert"><strong>Falha ao carregar o perfil.</strong><span>{profileError}</span></div>}
-            {profileLoading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> CARREGANDO HISTÓRICO...</div> : <>
-              <div className={`profile-section ${profileTab==='evidencias'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">01 / PROVAS SELECIONADAS</div><h2>Evidências do dossiê</h2></div><span className="coming">{profileData.evidence.length} REGISTROS</span></div>
-                {profileData.evidence.length ? <div className="evidence-list">{profileData.evidence.map((item) => <article className="evidence-card" key={item.id}><blockquote>“{item.quote || item.messages?.body || "Registro sem transcrição textual."}”</blockquote>{item.commentary && <p>{item.commentary}</p>}<small>{item.messages?.sent_at ? new Date(item.messages.sent_at).toLocaleString("pt-BR") : "Data não informada"} · {item.messages?.chat_groups?.name || "Grupo não identificado"}</small></article>)}</div> : <div className="empty-state">Nenhuma evidência selecionada para este dossiê ainda.</div>}
-              </div>
-              <div className={`profile-section ${profileTab==='mensagens'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">02 / HISTÓRICO DO WHATSAPP</div><h2>Mensagens recentes</h2></div><span className="coming">ATÉ 50 MENSAGENS</span></div>
-                {profileData.messages.length ? <div className="message-history">{profileData.messages.map((message) => <article className="message-row" key={message.id}><div className="message-meta"><strong>{message.sender_name_original}</strong><span>{new Date(message.sent_at).toLocaleString("pt-BR")} · {message.chat_groups?.name || "Grupo"}</span></div><p>{message.body}</p>{message.message_type !== "text" && <small className="message-type">{message.message_type.toUpperCase()}</small>}</article>)}</div> : <div className="empty-state">Nenhuma mensagem vinculada a este participante.</div>}
-              </div>
+            {profileLoading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> CONSULTANDO O PRONTUÁRIO...</div> : <>
+              <div className={`profile-section ${profileTab==='evidencias'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">PROVAS SELECIONADAS · REGISTRO 01</div><h2>Evidências do dossiê</h2></div><span className="coming">{profileData.evidence.length} REGISTROS</span></div>{profileData.evidence.length ? <div className="evidence-list">{profileData.evidence.map((item,index) => <article className="evidence-card" key={item.id}><div className="evidence-card-top"><span><FileWarning size={14}/> EVIDÊNCIA #{String(index+1).padStart(3,'0')}</span><span>TD / DOC</span></div><blockquote>“{item.quote || item.messages?.body || 'Registro sem transcrição textual.'}”</blockquote>{item.commentary && <p>{item.commentary}</p>}<small><Clock3 size={12}/>{item.messages?.sent_at ? new Date(item.messages.sent_at).toLocaleString('pt-BR') : 'Data não informada'} · {item.messages?.chat_groups?.name || 'Grupo não identificado'}</small></article>)}</div> : <div className="empty-state">Nenhuma evidência selecionada para este dossiê ainda.</div>}</div>
+              <div className={`profile-section ${profileTab==='mensagens'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">TRANSCRIÇÕES INDEXADAS · ATÉ 50</div><h2>Histórico de mensagens</h2></div><span className="coming">FONTE ORIGINAL</span></div>{profileData.messages.length ? <div className="message-history">{profileData.messages.map((message,index) => <article className="message-row" key={message.id}><span className="message-index">{String(index+1).padStart(2,'0')}</span><div className="message-row-content"><div className="message-meta"><strong>{message.sender_name_original}</strong><span>{new Date(message.sent_at).toLocaleString('pt-BR')} · {message.chat_groups?.name || 'Grupo'}</span></div><p>{message.body}</p>{message.message_type !== 'text' && <small className="message-type">{message.message_type.toUpperCase()}</small>}</div></article>)}</div> : <div className="empty-state">Nenhuma mensagem vinculada a este participante.</div>}</div>
               <div className={`profile-section ${profileTab==='galeria'?'tab-visible':'tab-hidden'}`}><Gallery isAdmin={isAdmin} memberId={selectedDossier.member_id}/></div>
-              <div className={`profile-section editorial-sheet ${profileTab==='ficha'?'tab-visible':'tab-hidden'}`}>
-                <div className="eyebrow">03 / NOTA DA REDAÇÃO</div><h2>Retrato documental de {selectedDossier.members?.display_name || 'participante'}</h2>
-                <p>Resumo calculado a partir das mensagens importadas e das evidências vinculadas a este dossiê. Os indicadores medem presença no acervo; não definem personalidade, caráter ou comportamento fora dos registros.</p>
-                <div className="editorial-facts">
-                  <span><b>{number(profileData.stats.totalMessages)}</b> mensagens no acervo</span>
-                  <span><b>{number(profileData.evidence.length)}</b> evidências selecionadas</span>
-                  <span><b>{profileData.stats.firstMessageAt ? new Date(profileData.stats.firstMessageAt).toLocaleDateString('pt-BR') : '—'}</b> primeiro registro</span>
-                  <span><b>{profileData.stats.lastMessageAt ? new Date(profileData.stats.lastMessageAt).toLocaleDateString('pt-BR') : '—'}</b> registro mais recente</span>
-                  <span><b>{selectedDossier.is_published ? 'Sim' : 'Não'}</b> publicação pública</span>
-                </div>
-                <div className="editorial-note"><strong>Critério editorial</strong><p>As mensagens exibidas na aba Histórico são as 50 mais recentes. O total acima considera todos os registros associados ao participante no banco de dados.</p></div>
-              </div>
+              <div className={`profile-section editorial-sheet ${profileTab==='ficha'?'tab-visible':'tab-hidden'}`}><div className="eyebrow">NOTA EDITORIAL · CRITÉRIO DOCUMENTAL</div><h2>Resumo de presença no acervo</h2><p>Os indicadores medem presença nos registros importados; não definem personalidade, caráter ou comportamento fora do arquivo.</p><div className="editorial-facts"><span><b>{number(profileData.stats.totalMessages)}</b> mensagens no acervo</span><span><b>{number(profileData.evidence.length)}</b> evidências selecionadas</span><span><b>{profileData.stats.firstMessageAt ? new Date(profileData.stats.firstMessageAt).toLocaleDateString('pt-BR') : '—'}</b> primeiro registro</span><span><b>{profileData.stats.lastMessageAt ? new Date(profileData.stats.lastMessageAt).toLocaleDateString('pt-BR') : '—'}</b> registro mais recente</span><span><b>{selectedDossier.is_published ? 'Sim' : 'Não'}</b> publicação pública</span></div><div className="editorial-note"><strong>Critério editorial</strong><p>As mensagens exibidas na aba Histórico são as 50 mais recentes. O total considera todos os registros associados ao participante no banco de dados.</p></div></div>
             </>}
           </>}
         </section>}
 
-        {activeArea === 'galeria' && <section className="area-page"><Gallery isAdmin={isAdmin}/></section>}
+        {activeArea === 'galeria' && <section className="area-page page-enter"><Gallery isAdmin={isAdmin}/></section>}
 
-        {activeArea === 'ranking' && <section id="ranking" className="section ranking-section area-page">
-          <div className="section-heading">
-            <div><div className="eyebrow">03 / QUADRO DE HONRA (OU NÃO)</div><h2>O ranking dos Bão</h2></div>
-            <span className="coming">MÉTRICAS DO ACERVO</span>
-          </div>
-          <p className="section-intro">Classificações calculadas automaticamente a partir dos registros importados. São métricas de atividade, não julgamentos sobre as pessoas.</p>
-          {loading ? (
-            <div className="empty-state"><LoaderCircle className="spin" size={20} /> CALCULANDO OS RANKINGS...</div>
-          ) : data.rankings.length === 0 ? (
-            <div className="empty-state">Nenhuma categoria cadastrada.</div>
-          ) : (
-            <div className="ranking-categories">
-              {data.rankings.map((category) => (
-                <article className="ranking-category" key={category.id}>
-                  <div className="ranking-category-heading">
-                    <div><h3>{category.name}</h3><p>{category.description}</p></div>
-                    <span>{category.scoring_label}</span>
-                  </div>
-                  <div className="rank-list">
-                    {category.entries.slice(0, 10).map((entry) => (
-                      <div className="rank-row" key={entry.position}>
-                        <b>{String(entry.position).padStart(2, '0')}</b>
-                        <div><strong>{entry.members?.display_name || 'Participante não identificado'}</strong><small>{entry.note}</small></div>
-                        <span>{number(Number(entry.score))}</span>
-                      </div>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>}
+        {activeArea === 'ranking' && <section id="ranking" className="section ranking-section area-page page-enter"><div className="area-masthead wanted-masthead"><div className="masthead-sticker wanted-sticker"><ShieldAlert size={21}/><span>QUADRO<br/>DE HONRA</span></div><div className="eyebrow">SETOR 05 · PLACAR DOCUMENTAL</div><h1>Procurados <em>do mês.</em></h1><p>Classificações calculadas a partir dos registros importados. A estética é de cartaz policial; os números são métricas de atividade, nunca julgamentos sobre as pessoas.</p><div className="masthead-meta"><span>{number(data.rankings.length)} CATEGORIAS</span><span>FONTE · MENSAGENS IMPORTADAS</span></div></div><div className="section-heading"><div><div className="eyebrow">RANKING DE ATIVIDADE</div><h2>Quadro de classificação</h2></div><span className="coming"><Activity size={12}/> DADOS DO ACERVO</span></div><p className="section-intro">Cada categoria preserva a classificação e o critério cadastrados. O pódio destaca apenas as posições realmente retornadas pelo banco.</p>{loading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> CALCULANDO OS RANKINGS...</div> : data.rankings.length === 0 ? <div className="empty-state">Nenhuma categoria cadastrada.</div> : <div className="ranking-categories">{data.rankings.map((category) => <article className="ranking-category" key={category.id}><div className="ranking-category-heading"><div><span className="ranking-category-index"><Trophy size={14}/> CATEGORIA REGISTRADA</span><h3>{category.name}</h3><p>{category.description}</p></div><span>{category.scoring_label}</span></div>{category.entries.length > 0 && <div className="ranking-podium">{category.entries.slice(0,3).map((entry) => <div className={`podium-card podium-place-${entry.position}`} key={entry.position}><div className="wanted-photo">{entry.members?.display_name ? <span>{entry.members.display_name.trim().split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase()}</span> : <Fingerprint size={28}/>}<i>{String(entry.position).padStart(2,'0')}</i><b>FICHA</b></div><small>POSIÇÃO {String(entry.position).padStart(2,'0')}</small><strong>{entry.members?.display_name || 'Participante não identificado'}</strong><span className="podium-score">{number(Number(entry.score))} <i>·</i> PONTOS</span>{entry.note && <p>{entry.note}</p>}<div className="wanted-stamp">NO ARQUIVO</div></div>)}</div>}{category.entries.length > 3 && <div className="rank-list">{category.entries.slice(3,10).map((entry) => <div className="rank-row" key={entry.position}><b>{String(entry.position).padStart(2,'0')}</b><div><strong>{entry.members?.display_name || 'Participante não identificado'}</strong><small>{entry.note}</small></div><span>{number(Number(entry.score))}</span></div>)}</div>}{!category.entries.length && <div className="empty-state">Ainda não há posições cadastradas nesta categoria.</div>}</article>)}</div>}</section>}
 
-        {activeArea === 'regras' && <section id="regras" className="notice area-page">
-          <span><LockKeyhole size={20} /></span>
-          <div>
-            <strong>Integridade do arquivo acima de tudo.</strong>
-            <p>Os dossiês e rankings serão construídos a partir das mensagens originais. Nenhuma fala, data ou acontecimento será inventado. O acesso público só será liberado depois da revisão de privacidade.</p>
-          </div>
-        </section>}
-        {activeArea !== 'inicio' && <footer className="area-footer"><span>© 2026 TRIBUNAL DOS BÃO</span><span>FEITO COM RESPEITO — E UM POUCO DE DEBOCHE.</span></footer>}
+        {activeArea === 'regras' && <section id="regras" className="notice area-page page-enter protocol-page"><div className="protocol-seal"><LockKeyhole size={25}/></div><div><div className="eyebrow">SETOR 07 · CÓDIGO DE CONDUTA</div><strong>O arquivo é brincadeira. A integridade, não.</strong><p>Os dossiês e rankings são construídos a partir das mensagens originais. Nenhuma fala, data ou acontecimento é inventado. A estética policial é fictícia e não representa acusação real. O acesso público depende da revisão de privacidade.</p><div className="protocol-signature"><span>PROTOCOLO TD—001</span><span>REGISTROS PRESERVADOS <BadgeCheck size={14}/></span></div></div></section>}
+        {activeArea !== 'inicio' && <footer className="area-footer"><span>© 2026 TRIBUNAL DOS BÃO <i>·</i> ARQUIVO CENTRAL</span><span>ESTÉTICA FICTÍCIA <i>·</i> DADOS DO ACERVO</span></footer>}
       </main>
     </div>
   );
