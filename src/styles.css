@@ -344,3 +344,9 @@
 .dossier-confidence{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:14px;padding:13px 15px;border-left:3px solid #b88e5c;background:#ffffff08}
 .dossier-confidence>span{color:#cfc0ad;font-size:12px;line-height:1.6}
 @media(max-width:640px){.dossier-report-grid{grid-template-columns:1fr}.dossier-report-grid article{padding:15px}.dossier-report-grid article p,.dossier-report-grid article li{font-size:12px}.dossier-investigation{padding:16px}.dossier-confidence{display:grid}}
+
+/* Evidências: autoria e origem explicitadas */
+.evidence-card .evidence-source{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:12px;color:#c9a36c;font:9px/1.6 var(--mono);letter-spacing:.045em}
+.evidence-card .evidence-source>span{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;color:#aa9b8b}
+.evidence-card .evidence-source svg{flex:0 0 auto}
+@media(max-width:640px){.evidence-card .evidence-source{font-size:8px;gap:5px}.evidence-card .evidence-source>span{gap:4px}}
