@@ -23,6 +23,10 @@ function Dashboard({ onSignOut, email }) {
   const [loading, setLoading] = React.useState(true);
   const [refreshing, setRefreshing] = React.useState(false);
   const [dataError, setDataError] = React.useState('');
+  const [selectedDossier, setSelectedDossier] = React.useState(null);
+  const [profileData, setProfileData] = React.useState({ evidence: [], messages: [] });
+  const [profileLoading, setProfileLoading] = React.useState(false);
+  const [profileError, setProfileError] = React.useState('');
 
   async function loadDashboard({ silent = false } = {}) {
     if (silent) setRefreshing(true);
@@ -37,7 +41,7 @@ function Dashboard({ onSignOut, email }) {
         supabase.from('messages').select('id', { count: 'exact', head: true }),
         supabase.from('members').select('id', { count: 'exact', head: true }),
         supabase.from('dossiers').select('id', { count: 'exact', head: true }),
-        supabase.from('dossiers').select('id,title,summary,is_published,members(display_name)').order('title'),
+        supabase.from('dossiers').select('id,member_id,title,summary,verdict,score,is_published,members(display_name,bio,avatar_url)').order('title'),
         supabase.from('ranking_categories').select('id,name,slug,description,scoring_label,ranking_entries(position,score,note,members(display_name))').order('name'),
       ]);
 
@@ -73,6 +77,18 @@ function Dashboard({ onSignOut, email }) {
     }
   }
 
+  async function openDossier(dossier) {
+    setSelectedDossier(dossier); setProfileLoading(true); setProfileError(''); setProfileData({ evidence: [], messages: [] });
+    try {
+      const [evidenceResult, messagesResult] = await Promise.all([
+        supabase.from('dossier_evidence').select('id,quote,commentary,display_order,created_at,messages(id,body,sender_name_original,sent_at,message_type,chat_groups(name))').eq('dossier_id', dossier.id).order('display_order', { ascending: true }),
+        supabase.from('messages').select('id,body,sender_name_original,sent_at,message_type,chat_groups(name)').eq('member_id', dossier.member_id).order('sent_at', { ascending: false }).limit(50),
+      ]);
+      if (evidenceResult.error) throw evidenceResult.error; if (messagesResult.error) throw messagesResult.error;
+      setProfileData({ evidence: evidenceResult.data || [], messages: messagesResult.data || [] });
+    } catch (error) { setProfileError(error?.message || 'Não foi possível carregar o histórico deste participante.'); }
+    finally { setProfileLoading(false); }
+  }
   React.useEffect(() => {
     loadDashboard();
   }, []);
@@ -193,29 +209,27 @@ function Dashboard({ onSignOut, email }) {
             <div><div className="eyebrow">02 / REGISTROS INDIVIDUAIS</div><h2>Dossiês dos participantes</h2></div>
             <span className="coming">RASCUNHOS PRIVADOS</span>
           </div>
-          <p className="section-intro">Os registros abaixo começam com estatísticas verificáveis do arquivo. Nenhum veredito foi atribuído e nenhum dossiê está publicado.</p>
-          {loading ? (
-            <div className="empty-state"><LoaderCircle className="spin" size={20} /> ORGANIZANDO OS DOSSIÊS...</div>
-          ) : data.dossiers.length === 0 ? (
-            <div className="empty-state">Nenhum dossiê cadastrado.</div>
-          ) : (
-            <div className="group-grid dossier-grid">
-              {data.dossiers.map((dossier) => (
-                <article className="group-card dossier-card" key={dossier.id}>
-                  <div className="group-top">
-                    <span className="file-icon"><FolderOpen size={20} /></span>
-                    <span className="file-type">ACESSO ADMINISTRATIVO</span>
-                  </div>
-                  <h3>{dossier.members?.display_name || dossier.title.replace('Dossiê — ', '')}</h3>
-                  <p>{dossier.summary}</p>
-                  <div className="group-footer">
-                    <span><Shield size={14} /> Veredito pendente</span>
-                    <span className="soon">NÃO PUBLICADO</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
+          {!selectedDossier ? <>
+            <p className="section-intro">Abra um dossiê para consultar as evidências selecionadas e as 50 mensagens mais recentes vinculadas ao participante.</p>
+            {loading ? <div className="empty-state"><LoaderCircle className="spin" size={20} /> ORGANIZANDO OS DOSSIÊS...</div> : data.dossiers.length === 0 ? <div className="empty-state">Nenhum dossiê cadastrado.</div> :
+              <div className="group-grid dossier-grid">{data.dossiers.map((dossier) => <button className="group-card dossier-card dossier-open" key={dossier.id} type="button" onClick={() => openDossier(dossier)}>
+                <div className="group-top"><span className="file-icon"><FolderOpen size={20} /></span><span className="file-type">ABRIR DOSSIÊ <ArrowUpRight size={13} /></span></div>
+                <h3>{dossier.members?.display_name || dossier.title.replace("Dossiê — ", "")}</h3><p>{dossier.summary || "Registro individual do acervo."}</p>
+                <div className="group-footer"><span><Shield size={14} /> Veredito pendente</span><span className="soon">{dossier.is_published ? "PUBLICADO" : "RASCUNHO"}</span></div>
+              </button>)}</div>}
+          </> : <>
+            <button className="profile-back" type="button" onClick={() => setSelectedDossier(null)}>← VOLTAR AOS DOSSIÊS</button>
+            <div className="profile-heading"><div className="eyebrow">DOSSIÊ INDIVIDUAL / REGISTRO DO PARTICIPANTE</div><h2>{selectedDossier.members?.display_name || selectedDossier.title}</h2><p>{selectedDossier.summary || "Ainda não há resumo editorial neste dossiê."}</p><span className="coming">{selectedDossier.is_published ? "PUBLICADO" : "ACERVO PRIVADO"}</span></div>
+            {profileError && <div className="data-alert" role="alert"><strong>Falha ao carregar o perfil.</strong><span>{profileError}</span></div>}
+            {profileLoading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> CARREGANDO HISTÓRICO...</div> : <>
+              <div className="profile-section"><div className="section-heading"><div><div className="eyebrow">01 / PROVAS SELECIONADAS</div><h2>Evidências do dossiê</h2></div><span className="coming">{profileData.evidence.length} REGISTROS</span></div>
+                {profileData.evidence.length ? <div className="evidence-list">{profileData.evidence.map((item) => <article className="evidence-card" key={item.id}><blockquote>“{item.quote || item.messages?.body || "Registro sem transcrição textual."}”</blockquote>{item.commentary && <p>{item.commentary}</p>}<small>{item.messages?.sent_at ? new Date(item.messages.sent_at).toLocaleString("pt-BR") : "Data não informada"} · {item.messages?.chat_groups?.name || "Grupo não identificado"}</small></article>)}</div> : <div className="empty-state">Nenhuma evidência selecionada para este dossiê ainda.</div>}
+              </div>
+              <div className="profile-section"><div className="section-heading"><div><div className="eyebrow">02 / HISTÓRICO DO WHATSAPP</div><h2>Mensagens recentes</h2></div><span className="coming">ATÉ 50 MENSAGENS</span></div>
+                {profileData.messages.length ? <div className="message-history">{profileData.messages.map((message) => <article className="message-row" key={message.id}><div className="message-meta"><strong>{message.sender_name_original}</strong><span>{new Date(message.sent_at).toLocaleString("pt-BR")} · {message.chat_groups?.name || "Grupo"}</span></div><p>{message.body}</p>{message.message_type !== "text" && <small className="message-type">{message.message_type.toUpperCase()}</small>}</article>)}</div> : <div className="empty-state">Nenhuma mensagem vinculada a este participante.</div>}
+              </div>
+            </>}
+          </>}
         </section>}
 
         {activeArea === 'ranking' && <section id="ranking" className="section ranking-section area-page">
