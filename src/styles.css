@@ -17,3 +17,9 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .evidence-masthead{margin-top:5px;border-color:#76554a;background:radial-gradient(ellipse at 88% 44%,#78453030,transparent 34%),linear-gradient(115deg,#201819,#352326 55%,#171315)}.evidence-masthead h1 em{color:#d2ad75}.evidence-identification{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid #4a3939;color:#a99473;font:6px var(--mono);letter-spacing:.5px}.evidence-identification b{padding:3px 4px;border:1px solid #795c42;color:#c7aa77;font-size:5px;font-weight:400;white-space:nowrap}.evidence-identification .evidence-state-approved{border-color:#697353;color:#b5bf9c}.evidence-identification .evidence-state-pending{border-color:#9a7550;color:#e2c182}.evidence-identification .evidence-state-rejected{border-color:#87504e;color:#d2948b}
+
+/* Retratos: enquadramento mais alto e área visual maior para preservar o rosto. */
+.mugshot-photo-wrap{height:230px}
+.mugshot-photo,.booking-photo-frame>img{object-position:50% 18%}
+.mugshot-file:hover .mugshot-photo{transform:scale(1.015)}
+@media(max-width:390px){.mugshot-photo-wrap{height:220px}}
