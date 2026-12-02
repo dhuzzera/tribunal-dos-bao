@@ -119,7 +119,17 @@ export default function Gallery({ isAdmin, memberId = null }) {
       status, approved_at: status === 'approved' ? new Date().toISOString() : null,
     }).in('id', ids);
     if (updateError) setError(updateError.message);
-    else { setMessage(`${ids.length} arquivo(s) ${status === 'approved' ? 'aprovado(s)' : 'rejeitado(s)'}.`); setSelectedAssets([]); await load(); }
+    else {
+      setMessage(`${ids.length} arquivo(s) ${status === 'approved' ? 'aprovado(s)' : 'rejeitado(s)'}.`);
+      setSelectedAssets((old) => old.filter((id) => !ids.includes(id)));
+      if (filter === 'pending') {
+        setAssets((old) => old.filter((asset) => !ids.includes(asset.id)));
+      } else {
+        setAssets((old) => old.map((asset) => ids.includes(asset.id)
+          ? { ...asset, status, approved_at: status === 'approved' ? new Date().toISOString() : null }
+          : asset));
+      }
+    }
     setBusy(false);
   }
 
@@ -143,10 +153,22 @@ export default function Gallery({ isAdmin, memberId = null }) {
         }).in('asset_id', assetIds).in('member_id', memberIds);
         if (approveError) throw approveError;
       }
+      const savedAt = new Date().toISOString();
+      const savedStatus = isAdmin ? 'approved' : 'pending';
+      setAssets((old) => old.map((asset) => {
+        if (!assetIds.includes(asset.id)) return asset;
+        const existing = asset.people || [];
+        const people = [...existing];
+        memberIds.forEach((member_id) => {
+          const index = people.findIndex((person) => person.member_id === member_id);
+          const next = { asset_id: asset.id, member_id, tagged_by: userData.user.id, status: savedStatus, ...(isAdmin ? { approved_at: savedAt } : {}) };
+          if (index >= 0) people[index] = { ...people[index], ...next };
+          else people.push(next);
+        });
+        return { ...asset, people };
+      }));
       setMessage(`${memberIds.length} participante(s) associado(s) a ${assetIds.length} arquivo(s). ${isAdmin ? 'Associações confirmadas.' : 'Marcações aguardam confirmação.'}`);
       setBulkMembers([]);
-      setTagDrafts({});
-      await load();
     } catch (e) { setError(e.message || 'Não foi possível salvar as marcações.'); }
     finally { setBusy(false); }
   }
