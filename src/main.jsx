@@ -128,6 +128,114 @@ const dossierIndex = {
   'Dossiê — Iltinho': 'NÍVEL 2 · ESTÁGIO',
 };
 
+
+const dossierReports = {
+  'Dossiê — Vinicius Martinez': {
+    pattern:'Centraliza a comunicação coletiva: convoca, organiza, cobra, confirma e registra. O grupo frequentemente funciona como extensão da sua mesa de operações.',
+    incidents:['Comunicados formais de diretoria e decisões sobre a composição do grupo (2024).','Listas de presença, rateios e organização da Festa Junina 2026.','Defesa pública da Verve e participação recorrente nos rankings dos Bão.'],
+    contradiction:'Exerce o papel de organizador e fiscal da presença, mas também vira personagem dos próprios rankings e cobranças de pontualidade.',
+    reading:'O perfil mais associado à coordenação e à memória institucional do grupo. Sua marca é transformar uma combinação informal em procedimento oficial.',
+    confidence:'Alta · volume elevado e ocorrências distribuídas por vários anos.'
+  },
+  'Dossiê — Zigue': {
+    pattern:'Atuação operacional e comunicativa: organiza eventos, detalha horários, orçamento, estrutura, tarefas e pedidos de colaboração.',
+    incidents:['Comunicado do evento de setembro de 2025 com horário, local e instruções de entretenimento.','Orçamento e contribuição para atração musical em fevereiro de 2026.','Pedido de ajuda para mudança com café e cuque como contrapartida (agosto de 2026).','Registro próprio sobre tentativa de fazer graça, usado como referência recorrente na zoeira.'],
+    contradiction:'É extremamente organizado ao preparar eventos, mas o próprio histórico também registra situações em que precisou explicar ou contextualizar uma piada que não funcionou.',
+    reading:'Produtor de eventos do grupo: quando aparece com um comunicado, normalmente existe uma operação inteira por trás.',
+    confidence:'Alta · volume elevado e exemplos em diferentes períodos.'
+  },
+  'Dossiê — Muziol': {
+    pattern:'Transforma acontecimentos em classificação: cria critérios, posições, comentários individuais e memória comparativa entre eventos.',
+    incidents:['Rankings oficiais de 2024, 2025 e 2026.','Edições especiais do Festival de Inverno, Muzi Fest e Expo Rio Negrinho.','Autodescrições e avaliações dos demais no mesmo sistema de pontuação.'],
+    contradiction:'É simultaneamente autor, avaliador e concorrente dos rankings que publica — conflito de interesses que o regulamento convenientemente não resolve.',
+    reading:'O principal cronista competitivo do grupo. Sua contribuição é transformar a resenha em histórico, estatística e sentença pública.',
+    confidence:'Alta · rankings extensos e recorrentes no acervo.'
+  },
+  'Dossiê — Edu Muehlbauer': {
+    pattern:'Alterna entre divulgação comercial, organização prática e protagonismo em histórias que viram folclore interno.',
+    incidents:['Tabela de ofertas de streaming e IPTV compartilhada em abril de 2026.','Divulgação de produtos e promoções com links e cupons.','Participação na organização do rateio da Festa Junina 2026.','Registro sobre buscar cobertor e travesseiros após o episódio do Rancho.'],
+    contradiction:'O perfil empreendedor que oferece solução para tudo também acumula histórias em que a prioridade é resolver uma pendência muito específica — como recuperar o enxoval.',
+    reading:'O comerciante de oportunidades e protagonista de narrativas paralelas. O Kwid, as promoções e os episódios do Rancho formam parte do seu folclore documentado.',
+    confidence:'Alta · volume elevado e múltiplos tipos de ocorrência.'
+  },
+  'Dossiê — Allan Giordani': {
+    pattern:'Comenta, orienta e tenta administrar consequências sociais dos rolês. Aparece como organizador pontual e fiscal informal de comportamento.',
+    incidents:['Mensagem sobre repercussão de publicações nos Melhores Amigos (agosto de 2024).','Oferta de vaga de última hora para excursão a Barretos (agosto de 2024).','Aviso para que o grupo escutasse quem dissesse estar passando do ponto (setembro de 2024).','Convocação para conversa presencial em maio de 2024.'],
+    contradiction:'Tenta preservar a reputação e a segurança do grupo, mas participa do mesmo ambiente de resenha que produz os episódios que depois precisam ser explicados.',
+    reading:'O fiscal de danos colaterais: observa o que pode dar errado, avisa os envolvidos e ainda acaba dentro do relatório.',
+    confidence:'Alta · mensagens longas e episódios identificáveis.'
+  },
+  'Dossiê — Amaro': {
+    pattern:'Exerce influência por meio da sede dos encontros, das regras coletivas e de comunicados objetivos sobre a vida do grupo.',
+    incidents:['Comunicado de maio de 2024 defendendo regras rígidas para integrantes que começassem a namorar.','Referências à Amaros House como ponto de encontro.','Ranking de aniversário em que distribuiu posições iguais e comentários individuais.','Compartilhamento de notícias locais e cobranças de despesas de eventos.'],
+    contradiction:'Defende regras acima dos indivíduos, mas também participa da elaboração das regras e dos rankings em que aparece como personagem.',
+    reading:'Anfitrião com vocação institucional: controla parte da infraestrutura social e faz a opinião pesar como decreto.',
+    confidence:'Média · ocorrências bem marcantes, com menor diversidade de mensagens longas.'
+  },
+  'Dossiê — Vitinho': {
+    pattern:'Participação opinativa, com linguagem jurídica, ironia e envolvimento em discussões sobre eventos e critérios de avaliação.',
+    incidents:['Convites para racha e acerto de despesas após fim de semana descrito como vida de “dublê de rico” (dezembro de 2025).','Participação nas discussões de classificação cuiudo/macío.','Provocação a Muziol sobre textão, livro e petição (novembro de 2026).','Comentários sobre compromissos profissionais e organização de horários.'],
+    contradiction:'A postura de advogado contrasta com o ambiente informal em que suas opiniões são julgadas por amigos que atuam como júri, acusação e torcida ao mesmo tempo.',
+    reading:'O debatedor do plenário: sustenta posição, rebate provocações e não deixa passar uma oportunidade de ironia.',
+    confidence:'Média · amostra menor, mas com episódios e falas identificáveis.'
+  },
+  'Dossiê — Gustavinho': {
+    pattern:'Participação ligada a eventos e rankings, com presença em momentos coletivos e integração rápida ao folclore do grupo.',
+    incidents:['Participação em listas de contribuição e organização da Festa Junina 2026.','Quarto lugar no ranking do Festival de Inverno 2025, com comentário sobre a atuação de sábado.','Terceiro lugar em ranking da Expo Rio Negrinho 2026.','Mensagens de aniversário e comentários sobre encontros e situações do grupo.'],
+    contradiction:'Recebe avaliações positivas e chega perto do pódio, mas as próprias classificações sempre encontram um “porém” para explicar por que não ficou acima.',
+    reading:'O competidor em desenvolvimento: já entrou no sistema de avaliação e agora precisa sobreviver ao regulamento variável dos Bão.',
+    confidence:'Média · histórico suficiente para padrões de eventos, ainda menor que o dos membros mais antigos.'
+  },
+  'Dossiê — Gabriel Muziol': {
+    pattern:'Presença documental mais concentrada em participações pontuais, mensagens de convivência e acontecimentos de eventos.',
+    incidents:['Título de “Zeus” registrado no Ranking Oficial dos Bão 2025, edição Muzi Fest.','Comentário sobre a noite e a casa após o evento de março de 2026.','Participação em felicitações e brincadeiras recorrentes do grupo.'],
+    contradiction:'O título mitológico é grandioso, mas a autoridade depende de um ranking informal escrito pelos próprios amigos.',
+    reading:'Figura de destaque em um episódio específico do folclore do grupo. O apelido Zeus está documentado; extrapolações além disso seriam especulação.',
+    confidence:'Limitada a média · volume baixo; perfil concentrado em poucos episódios.'
+  },
+  'Dossiê — Schoffel': {
+    pattern:'Presença menos frequente no chat, mas com menções recorrentes à expectativa de comparecimento e atualizações pessoais importantes.',
+    incidents:['Referências repetidas a “procura-se” e à capa de invisibilidade nos rankings.','Registro de que teria confirmado presença e não comparecido em edição de 2025.','Atualização em agosto de 2026 sobre casamento, paternidade e viagem.','Participação em felicitações e mensagens pontuais.'],
+    contradiction:'A vida pessoal avança e traz notícias importantes, mas o grupo continua medindo sua participação pela presença nos encontros.',
+    reading:'Participante de aparições especiais: a ausência virou piada recorrente, sem apagar o vínculo com os demais.',
+    confidence:'Média · padrão de ausência é recorrente, embora o volume total seja reduzido.'
+  },
+  'Dossiê — Luca Raphael': {
+    pattern:'Atuação concentrada em organização de eventos, comunicação logística e resolução de pendências práticas.',
+    incidents:['Comunicado de mudança de local do evento por questão de alvará (março de 2026).','Organização do Luca & Zigue Fest e do rateio do espaço.','Cobrança de R$ 100 para reparo de portão após dano (março de 2026).','Divulgação de crediário da loja da família (julho de 2026).'],
+    contradiction:'O anfitrião que garante a experiência também aparece no pós-evento cobrando reparos e resolvendo a conta que ficou.',
+    reading:'Produtor e anfitrião: sua marca no acervo é fazer o evento acontecer — e cuidar das consequências depois.',
+    confidence:'Média · mensagens longas e fatos logísticos bem documentados.'
+  },
+  'Dossiê — Carlos Eduardo': {
+    pattern:'Participação mais pontual, com mensagens de convivência, felicitações e aparições em eventos que ganham destaque nos rankings.',
+    incidents:['Terceiro lugar no Festival de Inverno 2025, com menção a três dias de participação.','Retorno destacado no ranking Luca & Zigue Fest 2026.','Mensagens de aniversário com provocações pessoais, como a referência à “décima” namorada do Edu.'],
+    contradiction:'O grupo descreve períodos de ausência, mas quando aparece consegue voltar diretamente para o centro de uma história ou ranking.',
+    reading:'O participante de temporadas: menos volume de conversa, mas aparições que ficam registradas no folclore coletivo.',
+    confidence:'Limitada a média · volume baixo; conclusões restritas aos episódios registrados.'
+  },
+  'Dossiê — Monteiro': {
+    pattern:'Baixo volume de mensagens, com aparições ligadas a eventos, felicitações, avisos de ausência e ofertas comerciais inusitadas.',
+    incidents:['Comunicado de saída do grupo em julho de 2024 associado à mudança de cidade.','Anúncio de galo sedoso para venda por R$ 100 (dezembro de 2025).','Participação em rankings e avisos de que não poderia comparecer a eventos.'],
+    contradiction:'A participação é discreta, mas as aparições têm alto potencial de virar história — especialmente quando envolvem comércio fora do comum.',
+    reading:'O comerciante de oportunidades improváveis. O material sustenta o humor sobre anúncios e presença irregular, não uma biografia extensa.',
+    confidence:'Limitada · baixo volume total; leitura deliberadamente conservadora.'
+  },
+  'Dossiê — Ziguinho': {
+    pattern:'Participação pontual em eventos, mensagens de convivência e organização de programações próprias.',
+    incidents:['Programação de evento de julho de 2026 com jogos, transmissão de futebol, costela e sequência de atividades.','Participação em rankings e felicitações.','Identificação mantida separada de Eric Gabriel Nalevaia, apesar da semelhança dos apelidos.'],
+    contradiction:'O cronograma de evento é bastante detalhado, mas o próprio apelido exige cuidado extra no cadastro para não ser confundido com outro integrante.',
+    reading:'Um integrante com registro próprio e amostra menor. A principal cautela editorial é preservar sua identidade distinta da de Zigue.',
+    confidence:'Limitada a média · poucos registros longos; identidade separada preservada.'
+  },
+  'Dossiê — Iltinho': {
+    pattern:'Amostra recente e pequena, composta principalmente por interações sociais, felicitações e participação nas piadas coletivas.',
+    incidents:['Mensagem sobre pessoas que enviaram comunicação formal ao seu pai (maio de 2026).','Participação em felicitações e provocações de aniversário.','Comentário sobre o grupo e suas discussões em novembro de 2026.'],
+    contradiction:'Já entrou no vocabulário e nas brincadeiras do grupo, mas ainda não existe histórico suficiente para sustentar uma personalidade documental mais abrangente.',
+    reading:'Estagiário do caos: já foi integrado à resenha, mas seu prontuário permanece em construção.',
+    confidence:'Baixa · 177 mensagens; evitar conclusões amplas até haver mais material.'
+  }
+};
 function Dashboard({ onSignOut, email, isAdmin }) {
   const [activeArea, setActiveArea] = React.useState('inicio');
   const [data, setData] = React.useState({
@@ -370,7 +478,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
               <div className={`profile-section ${profileTab==='evidencias'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">PROVAS SELECIONADAS · REGISTRO 01</div><h2>Evidências do dossiê</h2></div><span className="coming">{profileData.evidence.length} REGISTROS</span></div>{profileData.evidence.length ? <div className="evidence-list">{profileData.evidence.map((item,index) => <article className="evidence-card" key={item.id}><div className="evidence-card-top"><span><FileWarning size={14}/> EVIDÊNCIA #{String(index+1).padStart(3,'0')}</span><span>TD / DOC</span></div><blockquote>“{item.quote || item.messages?.body || 'Registro sem transcrição textual.'}”</blockquote>{item.commentary && <p>{item.commentary}</p>}<small><Clock3 size={12}/>{item.messages?.sent_at ? new Date(item.messages.sent_at).toLocaleString('pt-BR') : 'Data não informada'} · {item.messages?.chat_groups?.name || 'Grupo não identificado'}</small></article>)}</div> : <div className="empty-state">Nenhuma evidência selecionada para este dossiê ainda.</div>}</div>
               <div className={`profile-section ${profileTab==='mensagens'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">TRANSCRIÇÕES INDEXADAS · ATÉ 50</div><h2>Histórico de mensagens</h2></div><span className="coming">FONTE ORIGINAL</span></div>{profileData.messages.length ? <div className="message-history">{profileData.messages.map((message,index) => <article className="message-row" key={message.id}><span className="message-index">{String(index+1).padStart(2,'0')}</span><div className="message-row-content"><div className="message-meta"><strong>{message.sender_name_original}</strong><span>{new Date(message.sent_at).toLocaleString('pt-BR')} · {message.chat_groups?.name || 'Grupo'}</span></div><p>{message.body}</p>{message.message_type !== 'text' && <small className="message-type">{message.message_type.toUpperCase()}</small>}</div></article>)}</div> : <div className="empty-state">Nenhuma mensagem vinculada a este participante.</div>}</div>
               <div className={`profile-section ${profileTab==='galeria'?'tab-visible':'tab-hidden'}`}><Gallery isAdmin={isAdmin} memberId={selectedDossier.member_id}/></div>
-              <div className={`profile-section editorial-sheet ${profileTab==='ficha'?'tab-visible':'tab-hidden'}`}>{(() => { const editorial = dossierEditorial[selectedDossier.title] || null; return <><div className="eyebrow">FICHA EDITORIAL · PERFIL DO CIDADÃO</div><div className="dossier-editorial-head"><div><span className="dossier-editorial-role">{editorial?.role || 'Participante do arquivo'}</span><h2>{editorial?.alias || selectedDossier.members?.display_name || selectedDossier.title}</h2></div><span className="dossier-editorial-seal">TD<br/>DOSSIÊ</span></div><p className="dossier-editorial-roast">{editorial?.roast || selectedDossier.summary || 'Registro individual em preparação editorial.'}</p>{editorial?.quote && <blockquote className="dossier-editorial-quote">“{editorial.quote}”<small>{editorial.date}</small></blockquote>}{editorial?.tags?.length > 0 && <div className="dossier-editorial-tags">{editorial.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}<div className="editorial-facts"><span><b>{number(profileData.stats.totalMessages)}</b> mensagens no acervo</span><span><b>{number(profileData.evidence.length)}</b> evidências selecionadas</span><span><b>{profileData.stats.firstMessageAt ? new Date(profileData.stats.firstMessageAt).toLocaleDateString('pt-BR') : '—'}</b> primeiro registro</span><span><b>{profileData.stats.lastMessageAt ? new Date(profileData.stats.lastMessageAt).toLocaleDateString('pt-BR') : '—'}</b> registro mais recente</span><span><b>{selectedDossier.is_published ? 'Sim' : 'Não'}</b> publicação pública</span></div><div className="editorial-note"><strong>Veredito do Birobiro</strong><p>{selectedDossier.verdict || 'Veredito em revisão.'} Índice de zoeira: {dossierIndex[selectedDossier.title] || 'Em análise'}. Classificação fictícia, criada para a brincadeira entre amigos.</p></div><div className="editorial-note"><strong>Critério editorial</strong><p>Perfil humorístico baseado no relatório editorial e em episódios registrados no histórico. As métricas são atualizadas a partir do banco; aliases e identificadores alternativos não são fundidos sem confirmação. As mensagens exibidas na aba Histórico são as 50 mais recentes. O conteúdo de mídias não transcritas não foi presumido.</p></div></>; })()}</div>
+              <div className={`profile-section editorial-sheet ${profileTab==='ficha'?'tab-visible':'tab-hidden'}`}>{(() => { const editorial = dossierEditorial[selectedDossier.title] || null; return <><div className="eyebrow">FICHA EDITORIAL · PERFIL DO CIDADÃO</div><div className="dossier-editorial-head"><div><span className="dossier-editorial-role">{editorial?.role || 'Participante do arquivo'}</span><h2>{editorial?.alias || selectedDossier.members?.display_name || selectedDossier.title}</h2></div><span className="dossier-editorial-seal">TD<br/>DOSSIÊ</span></div><p className="dossier-editorial-roast">{editorial?.roast || selectedDossier.summary || 'Registro individual em preparação editorial.'}</p>{editorial?.quote && <blockquote className="dossier-editorial-quote">“{editorial.quote}”<small>{editorial.date}</small></blockquote>}{editorial?.tags?.length > 0 && <div className="dossier-editorial-tags">{editorial.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}{(() => { const report = dossierReports[selectedDossier.title]; return report ? <section className="dossier-investigation" aria-label="Relatório de investigação humorístico"><div className="dossier-investigation-heading"><span>RELATÓRIO COMPLEMENTAR · PANORAMA DO ACERVO</span><h3>O que o histórico revela.</h3><p>Leitura editorial de padrões e episódios registrados. Interpretações humorísticas não são fatos criminais nem avaliações reais de caráter.</p></div><div className="dossier-report-grid"><article><span>01 · PADRÃO DE ATUAÇÃO</span><p>{report.pattern}</p></article><article><span>02 · OCORRÊNCIAS DOCUMENTADAS</span><ul>{report.incidents.map((item) => <li key={item}>{item}</li>)}</ul></article><article><span>03 · CONTRADIÇÃO DO PRONTUÁRIO</span><p>{report.contradiction}</p></article><article><span>04 · LEITURA DO INVESTIGADOR</span><p>{report.reading}</p></article></div><div className="dossier-confidence"><strong>GRAU DE CONFIANÇA EDITORIAL</strong><span>{report.confidence}</span></div></section> : null; })()}<div className="editorial-facts"><span><b>{number(profileData.stats.totalMessages)}</b> mensagens no acervo</span><span><b>{number(profileData.evidence.length)}</b> evidências selecionadas</span><span><b>{profileData.stats.firstMessageAt ? new Date(profileData.stats.firstMessageAt).toLocaleDateString('pt-BR') : '—'}</b> primeiro registro</span><span><b>{profileData.stats.lastMessageAt ? new Date(profileData.stats.lastMessageAt).toLocaleDateString('pt-BR') : '—'}</b> registro mais recente</span><span><b>{selectedDossier.is_published ? 'Sim' : 'Não'}</b> publicação pública</span></div><div className="editorial-note"><strong>Veredito do Birobiro</strong><p>{selectedDossier.verdict || 'Veredito em revisão.'} Índice de zoeira: {dossierIndex[selectedDossier.title] || 'Em análise'}. Classificação fictícia, criada para a brincadeira entre amigos.</p></div><div className="editorial-note"><strong>Critério editorial</strong><p>Perfil humorístico baseado no relatório editorial e em episódios registrados no histórico. As métricas são atualizadas a partir do banco; aliases e identificadores alternativos não são fundidos sem confirmação. As mensagens exibidas na aba Histórico são as 50 mais recentes. O conteúdo de mídias não transcritas não foi presumido.</p></div></>; })()}</div>
             </>}
           </>}
         </section>}
