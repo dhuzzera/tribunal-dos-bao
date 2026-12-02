@@ -17,6 +17,99 @@ const ADMIN_EMAIL = 'du1000bauer@gmail.com';
 
 const number = (value) => new Intl.NumberFormat('pt-BR').format(value ?? 0);
 
+const dossierEditorial = {
+  'Dossiê — Vinicius Martinez': {
+    alias:'Vinee Primo', role:'A usina de comunicação da diretoria',
+    roast:'Não participa do grupo: mantém o grupo em funcionamento. O histórico registra convocações, movimentações da diretoria e uma defesa pública da Verve que merece ser estudada por quem trabalha com relações públicas. Quando a maioria já tinha encerrado o assunto, Vinee ainda estava na coletiva de imprensa defendendo o produto. A capacidade de transformar uma preferência duvidosa em tradição institucional é impressionante.',
+    quote:'Mano mas eu curti a Vervezinha', date:'25/05/2024 · defesa pública da Verve',
+    tags:['volume industrial','diretoria informal','defesa de produto']
+  },
+  'Dossiê — Zigue': {
+    alias:'Eric Gabriel Nalevaia', role:'O fisioterapeuta do caos',
+    roast:'Segundo o relatório editorial, ocupa o segundo lugar em volume de mensagens e participa ativamente dos debates e rankings. Seu momento de transparência histórica veio quando registrou que tentou fazer graça e não conseguiu. Pouca gente tem coragem de documentar o próprio fracasso humorístico. Eric não apenas falhou na piada: protocolou a falha para consulta futura.',
+    quote:'Tentei fazer graça', date:'04/07/2025 · transparência humorística',
+    tags:['argumentação','ranking','autocrítica documentada']
+  },
+  'Dossiê — Muziol': {
+    alias:'Lucas Muziol', role:'O ministro do ranking',
+    roast:'Arquiteto do sistema de avaliação dos Bão. Publica ranking, convoca a diretoria e tenta converter o comportamento social dos amigos em indicadores de desempenho. Em janeiro de 2026, o projeto “Quem é o cuiudo dos bão?” ampliou o escopo da burocracia. O cidadão olha para uma resenha e enxerga uma oportunidade de criar mais uma comissão, um regulamento e uma tabela classificatória.',
+    quote:'Nem sempre as primeiras posições são as melhores.', date:'11/11/2024 · filosofia oficial do ranking',
+    tags:['presidência da diretoria','auditoria de rolê','burocracia esportiva']
+  },
+  'Dossiê — Edu Muehlbauer': {
+    alias:'Eduardo Muehlbauer', role:'O gerente de crise do Kwid',
+    roast:'O Kwid ganhou apelido, inauguração, sapatinhos e uma trajetória narrativa que atravessa o histórico. Poucos carros populares receberam tanta atenção editorial. E, depois de uma festa, enquanto o mundo tentava entender o que tinha acontecido, a prioridade registrada era recuperar cobertor e travesseiros. Um homem de prioridades claras: primeiro o patrimônio têxtil, depois o resto da operação.',
+    quote:'será que o seu Geraldo deixa ir lá buscar meu cobertor e os travesseiro?', date:'06/05/2024 · operação resgate do enxoval',
+    tags:['Kwid heritage','logística do rolê','patrimônio têxtil']
+  },
+  'Dossiê — Allan Giordani': {
+    alias:'Allan Giordani', role:'O convocador de reuniões presenciais',
+    roast:'Aparece nas resenhas e nas narrativas pós-festa, com participação em marcações, comentários e convocações. Em maio de 2024, a solução proposta para a situação foi simples: conversar de perto. Neste grupo, essa frase pode significar desde uma reunião de alinhamento até a abertura de uma nova comissão investigativa. Allan representa o setor de relações presenciais: quando o chat não resolve, tenta-se levar a pauta para o estacionamento.',
+    quote:'Vamos conversar de perto', date:'06/05/2024 · convocação nominal',
+    tags:['comentarista','pós-jogo','reunião presencial']
+  },
+  'Dossiê — Amaro': {
+    alias:'Gabriel Amaro', role:'O proprietário da sede não oficial',
+    roast:'A infraestrutura da resenha parece depender da Amaros House. Em agosto de 2024, Gabriel deixou uma mensagem que soava menos como convite e mais como comunicado de posse: enquanto a casa fosse o point, os demais teriam que engoli-lo. A turma tem diretoria, ranking e regulamento; Amaro aparentemente tem a concessão do imóvel e o controle do endereço oficial da bagunça.',
+    quote:'Enquanto a amaros house for o point vcs vão ter que me engolir', date:'09/08/2024 · comunicado imobiliário',
+    tags:['infraestrutura','anfitrião','sede da resenha']
+  },
+  'Dossiê — Vitinho': {
+    alias:'Vitor Filipp ADV', role:'O reforço que já chegou avaliando a diretoria',
+    roast:'Entrou no elenco e rapidamente aprendeu o idioma local: ranking, provocação e cobrança de presença. Em abril de 2026, elogiou a diretoria Jim Carrey pelo ranking. Chegar a um grupo e, em pouco tempo, já estar avaliando a gestão é integração acelerada. O RH chama isso de onboarding; o Tribunal chama de mais um fiscal para uma estrutura que já tem fiscais demais.',
+    quote:'parabéns diretoria Jim Carrey, ficou muito bão o ranking', date:'27/04/2026 · avaliação da diretoria',
+    tags:['reforço','avaliação de gestão','ranking']
+  },
+  'Dossiê — Gustavinho': {
+    alias:'Gustavinho', role:'O estreante que entrou mirando o pódio',
+    roast:'Chegou ao grupo em julho de 2025 e logo apareceu nas classificações do Festival de Inverno. A entrada foi discreta apenas no tempo de casa; na disputa, já estava no radar do pódio. Enquanto alguns passam meses tentando entender as regras, Gustavinho aparentemente pulou a integração e foi direto para a competição.',
+    quote:'Gab e Gustavinho ganharam o ranking da noite', date:'07/07/2025 · Festival de Inverno',
+    tags:['estreante de impacto','competitividade','pódio']
+  },
+  'Dossiê — Gabriel Muziol': {
+    alias:'Gabriel Muziol', role:'O Zeus do Muzi Fest',
+    roast:'Não confundir com Gabriel Amaro — o arquivo tem dois Gabriéis e a redação não vai provocar uma crise diplomática por falta de sobrenome. No Muzi Fest de 2025, Gabriel Muziol levou o primeiro lugar e recebeu a descrição “Zeus para os mais íntimos”. Entrou no ranking e saiu com mitologia própria. A próxima etapa é exigir que as reuniões tenham trovões na abertura.',
+    quote:'famoso Zeus para os mais íntimos', date:'24/11/2025 · Ranking Muzi Fest',
+    tags:['Zeus','Muzi Fest','mitologia própria']
+  },
+  'Dossiê — Schoffel': {
+    alias:'Jean Schoffel', role:'O nome recorrente na lista de presença',
+    roast:'O volume de mensagens é menor que o da diretoria principal, mas Jean aparece no folclore de rankings e presença. Neste grupo, comparecer já é uma modalidade competitiva e qualquer ausência pode virar pauta. O cidadão tem participação de sócio honorário: talvez não esteja em todas as reuniões, mas seu nome continua circulando nos documentos.',
+    quote:null, date:null,
+    tags:['elenco recorrente','presença sob auditoria','sócio honorário']
+  },
+  'Dossiê — Luca Raphael': {
+    alias:'Luca Raphael', role:'O estreante com aniversário premiado',
+    roast:'Foi adicionado em novembro de 2025 e apareceu nas classificações seguintes. O arquivo registra também um identificador alternativo com 78 mensagens, que não foi somado automaticamente por falta de confirmação. Seu momento de destaque veio no Luca & Zigue Fest, quando a colocação foi atribuída ao excelente aniversário proporcionado. No Tribunal, até festa de aniversário vira critério de avaliação esportiva.',
+    quote:'Vai ficar com a terceira colocação pelo excelente aniversário proporcionado', date:'07/03/2026 · Ranking Luca & Zigue Fest',
+    tags:['estreante','aniversário premiado','registro alternativo não consolidado']
+  },
+  'Dossiê — Carlos Eduardo': {
+    alias:'Carlos Eduardo', role:'O retorno triunfal',
+    roast:'Foi destacado no ranking de fevereiro de 2025 por comparecer aos eventos do fim de semana e voltou a aparecer no pódio do Luca & Zigue Fest de 2026. A trajetória tem a estrutura de um filme: aparece, some do radar, retorna em momento decisivo e já está novamente na disputa por reconhecimento. A diretoria deveria estudar esse modelo de participação intermitente.',
+    quote:null, date:null,
+    tags:['retorno registrado','presença em eventos','pódio']
+  },
+  'Dossiê — Monteiro': {
+    alias:'Rafael Cardoso', role:'O participante de baixa exposição documental',
+    roast:'O histórico principal registra participação menor que a dos integrantes mais falantes. Existe também um identificador “Cardoso” separado, com 65 mensagens; sem confirmação segura, os registros permanecem separados. O Tribunal não vai inventar protagonismo só para preencher espaço: por enquanto, Rafael é o cidadão que consegue manter certa discrição numa turma que transforma até o silêncio em suspeita.',
+    quote:null, date:null,
+    tags:['participação discreta','identidade alternativa não consolidada','baixo volume']
+  },
+  'Dossiê — Ziguinho': {
+    alias:'Lucas Zig', role:'O Zigue em outra frequência',
+    roast:'O export identifica este participante como Lucas Zig; rankings e conversas também usam Ziguinho. O histórico oferece mais evidências de participação em eventos do que de protagonismo na conversa diária. É uma estratégia interessante: deixar os outros produzirem 200 mensagens de discussão enquanto aparece na hora em que a história realmente acontece.',
+    quote:null, date:null,
+    tags:['elenco recorrente','presença em eventos','alias registrado']
+  },
+  'Dossiê — Iltinho': {
+    alias:'Iltinho', role:'O recém-chegado com amostra ainda pequena',
+    roast:'Tem um dos menores volumes individuais do arquivo e começou a aparecer em abril de 2026. Mesmo com uma amostra curta, já entrou em enquete e provocação sobre pênaltis. O cidadão mal terminou o cadastro e já estava sendo convocado para votação. No Tribunal, não existe período de experiência: a pessoa entra e imediatamente vira pauta.',
+    quote:null, date:null,
+    tags:['amostra limitada','estreante','já entrou na ata']
+  }
+};
+
 function Dashboard({ onSignOut, email, isAdmin }) {
   const [activeArea, setActiveArea] = React.useState('inicio');
   const [data, setData] = React.useState({
@@ -258,7 +351,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
               <div className={`profile-section ${profileTab==='evidencias'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">PROVAS SELECIONADAS · REGISTRO 01</div><h2>Evidências do dossiê</h2></div><span className="coming">{profileData.evidence.length} REGISTROS</span></div>{profileData.evidence.length ? <div className="evidence-list">{profileData.evidence.map((item,index) => <article className="evidence-card" key={item.id}><div className="evidence-card-top"><span><FileWarning size={14}/> EVIDÊNCIA #{String(index+1).padStart(3,'0')}</span><span>TD / DOC</span></div><blockquote>“{item.quote || item.messages?.body || 'Registro sem transcrição textual.'}”</blockquote>{item.commentary && <p>{item.commentary}</p>}<small><Clock3 size={12}/>{item.messages?.sent_at ? new Date(item.messages.sent_at).toLocaleString('pt-BR') : 'Data não informada'} · {item.messages?.chat_groups?.name || 'Grupo não identificado'}</small></article>)}</div> : <div className="empty-state">Nenhuma evidência selecionada para este dossiê ainda.</div>}</div>
               <div className={`profile-section ${profileTab==='mensagens'?'tab-visible':'tab-hidden'}`}><div className="section-heading"><div><div className="eyebrow">TRANSCRIÇÕES INDEXADAS · ATÉ 50</div><h2>Histórico de mensagens</h2></div><span className="coming">FONTE ORIGINAL</span></div>{profileData.messages.length ? <div className="message-history">{profileData.messages.map((message,index) => <article className="message-row" key={message.id}><span className="message-index">{String(index+1).padStart(2,'0')}</span><div className="message-row-content"><div className="message-meta"><strong>{message.sender_name_original}</strong><span>{new Date(message.sent_at).toLocaleString('pt-BR')} · {message.chat_groups?.name || 'Grupo'}</span></div><p>{message.body}</p>{message.message_type !== 'text' && <small className="message-type">{message.message_type.toUpperCase()}</small>}</div></article>)}</div> : <div className="empty-state">Nenhuma mensagem vinculada a este participante.</div>}</div>
               <div className={`profile-section ${profileTab==='galeria'?'tab-visible':'tab-hidden'}`}><Gallery isAdmin={isAdmin} memberId={selectedDossier.member_id}/></div>
-              <div className={`profile-section editorial-sheet ${profileTab==='ficha'?'tab-visible':'tab-hidden'}`}><div className="eyebrow">NOTA EDITORIAL · CRITÉRIO DOCUMENTAL</div><h2>Resumo de presença no acervo</h2><p>Os indicadores medem presença nos registros importados; não definem personalidade, caráter ou comportamento fora do arquivo.</p><div className="editorial-facts"><span><b>{number(profileData.stats.totalMessages)}</b> mensagens no acervo</span><span><b>{number(profileData.evidence.length)}</b> evidências selecionadas</span><span><b>{profileData.stats.firstMessageAt ? new Date(profileData.stats.firstMessageAt).toLocaleDateString('pt-BR') : '—'}</b> primeiro registro</span><span><b>{profileData.stats.lastMessageAt ? new Date(profileData.stats.lastMessageAt).toLocaleDateString('pt-BR') : '—'}</b> registro mais recente</span><span><b>{selectedDossier.is_published ? 'Sim' : 'Não'}</b> publicação pública</span></div><div className="editorial-note"><strong>Critério editorial</strong><p>As mensagens exibidas na aba Histórico são as 50 mais recentes. O total considera todos os registros associados ao participante no banco de dados.</p></div></div>
+              <div className={`profile-section editorial-sheet ${profileTab==='ficha'?'tab-visible':'tab-hidden'}`}>{(() => { const editorial = dossierEditorial[selectedDossier.title] || null; return <><div className="eyebrow">FICHA EDITORIAL · PERFIL DO CIDADÃO</div><div className="dossier-editorial-head"><div><span className="dossier-editorial-role">{editorial?.role || 'Participante do arquivo'}</span><h2>{editorial?.alias || selectedDossier.members?.display_name || selectedDossier.title}</h2></div><span className="dossier-editorial-seal">TD<br/>DOSSIÊ</span></div><p className="dossier-editorial-roast">{editorial?.roast || selectedDossier.summary || 'Registro individual em preparação editorial.'}</p>{editorial?.quote && <blockquote className="dossier-editorial-quote">“{editorial.quote}”<small>{editorial.date}</small></blockquote>}{editorial?.tags?.length > 0 && <div className="dossier-editorial-tags">{editorial.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}<div className="editorial-facts"><span><b>{number(profileData.stats.totalMessages)}</b> mensagens no acervo</span><span><b>{number(profileData.evidence.length)}</b> evidências selecionadas</span><span><b>{profileData.stats.firstMessageAt ? new Date(profileData.stats.firstMessageAt).toLocaleDateString('pt-BR') : '—'}</b> primeiro registro</span><span><b>{profileData.stats.lastMessageAt ? new Date(profileData.stats.lastMessageAt).toLocaleDateString('pt-BR') : '—'}</b> registro mais recente</span><span><b>{selectedDossier.is_published ? 'Sim' : 'Não'}</b> publicação pública</span></div><div className="editorial-note"><strong>Critério editorial</strong><p>Perfil humorístico baseado no relatório editorial e em episódios registrados no histórico. As métricas são atualizadas a partir do banco; aliases e identificadores alternativos não são fundidos sem confirmação. As mensagens exibidas na aba Histórico são as 50 mais recentes. O conteúdo de mídias não transcritas não foi presumido.</p></div></>; })()}</div>
             </>}
           </>}
         </section>}
