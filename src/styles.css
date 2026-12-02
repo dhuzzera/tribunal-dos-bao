@@ -19,3 +19,15 @@
 .admin-session{display:flex;align-items:center;gap:14px;color:#9c8e96;font:10px 'DM Mono',monospace}
 .admin-session button{display:flex;align-items:center;gap:7px;border:1px solid #49313d;background:transparent;color:#d8c6cf;padding:8px 10px;border-radius:5px;font:9px 'DM Mono',monospace;cursor:pointer}
 @media(max-width:640px){.auth-card{padding:26px 21px}.auth-card h1{font-size:34px}.admin-session{gap:8px}.admin-session span{max-width:135px;overflow:hidden;text-overflow:ellipsis}}
+
+
+/* Live dashboard data states */
+.empty-state{min-height:130px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px dashed #49313d;border-radius:8px;color:#a999a1;font:10px 'DM Mono',monospace;letter-spacing:1px;background:#171217}
+.data-alert{display:grid;gap:8px;margin:18px 0 0;padding:15px 17px;border:1px solid #70404d;background:#351e27;border-radius:7px;color:#f0c3c7;font-size:12px}
+.data-alert strong{font:600 14px 'Playfair Display',serif}
+.data-alert span{line-height:1.6;overflow-wrap:anywhere}
+.data-alert button{justify-self:start;margin-top:4px;padding:8px 10px;border:1px solid #8b5964;border-radius:4px;background:transparent;color:#f0c3c7;font:9px 'DM Mono',monospace;cursor:pointer}
+.search-button:disabled{opacity:.6;cursor:wait}
+.group-footer .imported{color:#8db58d;font-size:8px}
+.source-file{display:block;margin-top:10px;color:#776872;font:8px 'DM Mono',monospace;letter-spacing:.2px;overflow-wrap:anywhere}
+@media(max-width:640px){.empty-state{padding:20px;text-align:center;font-size:9px}.data-alert{font-size:11px}.group-footer .imported,.soon{font-size:8px}}
