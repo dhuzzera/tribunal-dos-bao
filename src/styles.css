@@ -61,3 +61,36 @@
 .message-row p{margin:12px 0 0}
 .message-type{color:var(--gold)}
 @media(max-width:640px){.profile-heading{padding:18px 0 22px}.profile-section{padding-top:24px}.evidence-card,.message-row{padding:15px}.evidence-card blockquote{font-size:15px}.message-meta{align-items:flex-start;flex-direction:column}.message-meta span{text-align:left;line-height:1.5}}
+
+/* Edição jornalística dos dossiês */
+.dossier-masthead{position:relative;margin:10px 0 38px;padding:34px 38px 26px;overflow:hidden;border:1px solid #59423d;background:linear-gradient(110deg,#21171b 0%,#38252a 52%,#171217 100%);box-shadow:0 18px 55px #0005}
+.dossier-masthead:after{content:"";position:absolute;right:-55px;top:-110px;width:330px;height:330px;border:1px solid #c5a36a55;border-radius:50%;box-shadow:0 0 0 22px #c5a36a0b,0 0 0 44px #c5a36a08}
+.dossier-masthead h2{position:relative;z-index:1;margin:14px 0 10px;font:800 clamp(46px,7vw,88px)/.86 'Playfair Display',serif;letter-spacing:-3px;color:#f2e6d9}
+.dossier-masthead h2 em{color:#c9a16c;font-style:normal}
+.dossier-masthead p{position:relative;z-index:1;max-width:540px;color:#c5b3ae;font-size:14px;line-height:1.7}
+.masthead-meta{display:flex;gap:24px;margin-top:28px;padding-top:13px;border-top:1px solid #80634e66;color:#b89a79;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.dossier-search{display:flex;align-items:center;gap:12px;max-width:520px;margin:22px 0;padding:0 16px;height:54px;border:1px solid #59404b;background:#191318;color:var(--gold)}
+.dossier-search input{width:100%;border:0;outline:0;background:transparent;color:#f3edf0;font:14px 'DM Sans',sans-serif}
+.dossier-card{padding:0 20px 20px}.dossier-card .group-top,.dossier-card h3,.dossier-card>p,.dossier-card .group-footer{margin-left:0;margin-right:0}
+.dossier-card-art{height:145px;margin:0 -20px 18px;background-position:center;background-size:cover;display:flex;align-items:flex-end;justify-content:space-between;padding:15px 20px;color:#e6cda7;border-bottom:1px solid #80634e55}
+.dossier-card-art span{font:9px 'DM Mono',monospace;letter-spacing:1.5px}
+.dossier-card h3{font-size:26px!important;margin-top:16px!important}
+.profile-cover{position:relative;min-height:360px;display:flex;align-items:center;overflow:hidden;border:1px solid #59423d;background:#1b151a}
+.profile-cover-image{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.85}
+.profile-cover-copy{position:relative;z-index:1;max-width:800px;padding:42px 5%}
+.profile-kicker{margin-top:26px;color:#d4b17f;font:10px 'DM Mono',monospace;letter-spacing:3px}
+.profile-cover h2{max-width:850px;margin:12px 0;font:800 clamp(54px,9vw,112px)/.9 'Playfair Display',serif;letter-spacing:-3px;text-transform:uppercase;color:#fff2e5;text-shadow:0 5px 25px #0008}
+.profile-cover p{max-width:650px;color:#d7c8c2;font-size:15px;line-height:1.7}
+.profile-cover-number{position:absolute;right:28px;bottom:24px;color:#e0c18f;font:500 17px 'DM Mono',monospace;text-align:center;letter-spacing:2px;border:1px solid #e0c18f88;padding:12px 18px;transform:rotate(7deg)}
+.profile-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;border-bottom:1px solid var(--line)}
+.profile-tabs button{display:flex;align-items:center;gap:9px;padding:14px 17px;border:0;border-bottom:2px solid transparent;background:transparent;color:#aa9ba2;font:11px 'DM Mono',monospace;cursor:pointer}
+.profile-tabs button.active{border-bottom-color:var(--gold);color:#f0d7b4}
+.profile-tabs button span{padding:3px 7px;border-radius:20px;background:#392831;color:#d8b17c;font-size:9px}
+.tab-hidden{display:none}.tab-visible{display:block}
+.editorial-sheet{padding:32px;background:linear-gradient(135deg,#e9dcc7,#d6c5aa);color:#21191a;border-radius:2px;box-shadow:5px 8px 25px #0004}
+.editorial-sheet h2{max-width:700px;font:700 clamp(30px,5vw,56px)/1 'Playfair Display',serif;margin:14px 0;color:#21191a}
+.editorial-sheet p{max-width:760px;font:16px/1.8 'Playfair Display',serif;color:#51423b}
+.editorial-sheet .eyebrow{color:#8d382f}
+.editorial-facts{display:flex;gap:24px;flex-wrap:wrap;border-top:1px solid #8b7966;padding-top:20px;margin-top:25px;font:10px 'DM Mono',monospace;color:#59483e}
+.editorial-facts span{display:grid;gap:5px}.editorial-facts b{font:700 25px 'Playfair Display',serif;color:#21191a}
+@media(max-width:640px){.dossier-masthead{padding:25px 20px}.dossier-masthead h2{font-size:52px;letter-spacing:-2px}.masthead-meta{gap:12px;flex-direction:column}.dossier-card-art{height:120px}.profile-cover{min-height:330px}.profile-cover-copy{padding:30px 22px}.profile-cover h2{font-size:56px;letter-spacing:-2px}.profile-cover p{font-size:13px}.profile-cover-number{right:14px;bottom:12px;font-size:12px}.profile-tabs{gap:0}.profile-tabs button{padding:12px 9px;font-size:9px}.editorial-sheet{padding:23px}.editorial-sheet p{font-size:14px}}
