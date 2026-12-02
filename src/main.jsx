@@ -212,6 +212,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
             <h2>O QUE DIZEM<br/><em>OS AUTOS?</em></h2>
             <p>Perfis, registros e histórias preservadas do nosso grupo. A zoeira é editorial; os dados são do acervo.</p>
             <div className="masthead-meta"><span>15 PARTICIPANTES OFICIAIS</span><span>ARQUIVO EM REVISÃO</span></div>
+            <div className="byline">MATÉRIA FEITA PELO <strong>BIRO BIRO</strong> · IA DO EDU</div>
           </div>
           <div className="section-heading">
             <div><div className="eyebrow">02 / REGISTROS INDIVIDUAIS</div><h2>Dossiês dos participantes</h2></div>
@@ -231,7 +232,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
             <button className="profile-back" type="button" onClick={() => {setSelectedDossier(null);setProfileTab('evidencias');}}>← VOLTAR À EDIÇÃO</button>
             <div className="profile-cover">
               <div className="profile-cover-image" style={{backgroundImage:`linear-gradient(90deg,#100d10 0%,#100d10aa 55%,transparent),url(https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=85)`}}/>
-              <div className="profile-cover-copy"><div className="eyebrow">DOSSIÊ INDIVIDUAL · REGISTRO DO PARTICIPANTE</div><div className="profile-kicker">ARQUIVO ESPECIAL</div><h2>{selectedDossier.members?.display_name || selectedDossier.title}</h2><p>{selectedDossier.summary?.split('\n')[0] || "Um perfil em construção a partir dos registros do grupo."}</p><span className="coming">{selectedDossier.is_published ? "PUBLICADO" : "ACERVO PRIVADO"}</span></div>
+              <div className="profile-cover-copy"><div className="eyebrow">DOSSIÊ INDIVIDUAL · REGISTRO DO PARTICIPANTE</div><div className="profile-kicker">ARQUIVO ESPECIAL</div><h2>{selectedDossier.members?.display_name || selectedDossier.title}</h2><p>{selectedDossier.summary?.split('\n')[0] || "Um perfil em construção a partir dos registros do grupo."}</p><span className="coming">{selectedDossier.is_published ? "PUBLICADO" : "ACERVO PRIVADO"}</span><div className="profile-byline">MATÉRIA FEITA PELO <strong>BIRO BIRO</strong> · IA DO EDU</div></div>
               <div className="profile-cover-number">Nº<br/>{selectedDossier.id.slice(0,4).toUpperCase()}</div>
             </div>
             <div className="profile-tabs" role="tablist" aria-label="Seções do dossiê">
