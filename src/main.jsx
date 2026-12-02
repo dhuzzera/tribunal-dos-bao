@@ -260,8 +260,8 @@ function Dashboard({ onSignOut, email, isAdmin }) {
             <div className="eyebrow">EDIÇÃO ESPECIAL · ARQUIVO DOS BÃO</div>
             <h2>O QUE DIZEM<br/><em>OS AUTOS?</em></h2>
             <p>Perfis, registros e histórias preservadas do nosso grupo. A zoeira é editorial; os dados são do acervo.</p>
-            <div className="masthead-meta"><span>15 PARTICIPANTES OFICIAIS</span><span>ARQUIVO EM REVISÃO</span></div>
-            <div className="byline">MATÉRIA FEITA PELO <strong>BIRO BIRO</strong> · IA DO EDU</div>
+            <div className="masthead-meta"><span>{number(data.stats.members)} PARTICIPANTES NO ACERVO</span><span>REGISTROS DOCUMENTAIS</span></div>
+            <div className="byline">DOSSIÊ DOCUMENTAL <strong>·</strong> LEITURA EDITORIAL</div>
           </div>
           <div className="section-heading">
             <div><div className="eyebrow">02 / REGISTROS INDIVIDUAIS</div><h2>Dossiês dos participantes</h2></div>
@@ -275,13 +275,13 @@ function Dashboard({ onSignOut, email, isAdmin }) {
                 <div className={"dossier-card-art " + (dossier.coverUrl ? 'has-cover' : '')} style={dossier.coverUrl ? {backgroundImage: 'linear-gradient(180deg,transparent,#100d10bb),url("' + dossier.coverUrl + '")'} : undefined}><span>ARQUIVO Nº {String(index + 1).padStart(3,'0')}</span><FolderOpen size={25}/></div>
                 <div className="group-top"><span className="file-icon"><FolderOpen size={20} /></span><span className="file-type">ABRIR DOSSIÊ <ArrowUpRight size={13} /></span></div>
                 <h3>{dossier.members?.display_name || dossier.title.replace("Dossiê — ", "")}</h3><p>{dossier.summary || "Registro individual do acervo."}</p>
-                <div className="group-footer"><span><Shield size={14} /> Veredito pendente</span><span className="soon">{dossier.is_published ? "PUBLICADO" : "RASCUNHO"}</span></div>
+                <div className="group-footer"><span><Shield size={14} /> {dossier.verdict || "STATUS NÃO DEFINIDO"}</span><span className="soon">{dossier.is_published ? "PUBLICADO" : "RASCUNHO"}</span></div>
               </button>)}</div>}
           </> : <>
             <button className="profile-back" type="button" onClick={() => {setSelectedDossier(null);setProfileTab('evidencias');}}>← VOLTAR À EDIÇÃO</button>
             <div className="profile-cover">
               <div className={'profile-cover-image ' + (selectedDossier.coverUrl ? 'has-cover' : '')} style={selectedDossier.coverUrl ? {backgroundImage: 'linear-gradient(90deg,#100d10 0%,#100d10aa 42%,#100d1088 60%,transparent),url("' + selectedDossier.coverUrl + '")'} : undefined}/>
-              <div className="profile-cover-copy"><div className="eyebrow">DOSSIÊ INDIVIDUAL · REGISTRO DO PARTICIPANTE</div><div className="profile-kicker">ARQUIVO ESPECIAL</div><h2>{selectedDossier.members?.display_name || selectedDossier.title}</h2><p>{selectedDossier.summary?.split('\n')[0] || "Um perfil em construção a partir dos registros do grupo."}</p><span className="coming">{selectedDossier.is_published ? "PUBLICADO" : "ACERVO PRIVADO"}</span><div className="profile-byline">MATÉRIA FEITA PELO <strong>BIRO BIRO</strong> · IA DO EDU</div></div>
+              <div className="profile-cover-copy"><div className="eyebrow">DOSSIÊ INDIVIDUAL · REGISTRO DO PARTICIPANTE</div><div className="profile-kicker">ARQUIVO ESPECIAL</div><h2>{selectedDossier.members?.display_name || selectedDossier.title}</h2><p>{selectedDossier.summary?.split('\n')[0] || "Um perfil em construção a partir dos registros do grupo."}</p><span className="coming">{selectedDossier.is_published ? "PUBLICADO" : "ACERVO PRIVADO"}</span><div className="profile-byline">REGISTRO DOCUMENTAL <strong>·</strong> ACERVO DO TRIBUNAL</div></div>
               <div className="profile-cover-number">Nº<br/>{selectedDossier.id.slice(0,4).toUpperCase()}</div>
             </div>
             <div className="profile-tabs" role="tablist" aria-label="Seções do dossiê">
