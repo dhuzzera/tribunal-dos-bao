@@ -37,7 +37,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
     setDataError('');
 
     try {
-      const [groupsResult, messagesResult, membersResult, dossiersCountResult, dossiersListResult, rankingsResult, galleryPeopleResult] = await Promise.all([
+      const [groupsResult, messagesResult, membersResult, dossiersCountResult, dossiersListResult, galleryPeopleResult, rankingsResult] = await Promise.all([
         supabase.from('chat_groups')
           .select('id,name,description,source_file_name,imported_at')
           .order('name'),
