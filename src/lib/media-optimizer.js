@@ -1,3 +1,5 @@
+import heic2any from 'heic2any';
+
 const MAX_EDGE = 2048;
 const THUMB_EDGE = 480;
 const PHOTO_QUALITY = 0.84;
@@ -32,11 +34,18 @@ export async function optimizePhoto(file) {
   }
 
   let bitmap;
+  let source = file;
+  const extension = file.name.split('.').pop()?.toLowerCase() || '';
+  const isHeic = ['heic', 'heif'].includes(extension) || ['image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence'].includes(file.type.toLowerCase());
   try {
-    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    if (isHeic) {
+      const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.94 });
+      source = Array.isArray(converted) ? converted[0] : converted;
+    }
+    bitmap = await createImageBitmap(source, { imageOrientation: 'from-image' });
     const main = await renderWebp(bitmap, MAX_EDGE, PHOTO_QUALITY);
     const thumbnail = await renderWebp(bitmap, THUMB_EDGE, THUMB_QUALITY);
-    const shouldKeepOriginal = main.blob.size >= file.size * 0.96;
+    const shouldKeepOriginal = !isHeic && main.blob.size >= file.size * 0.96;
     return {
       main: shouldKeepOriginal ? file : main.blob,
       thumbnail: thumbnail.blob,
@@ -48,7 +57,8 @@ export async function optimizePhoto(file) {
       originalBytes: file.size,
       optimizedBytes: shouldKeepOriginal ? file.size : main.blob.size,
     };
-  } catch {
+  } catch (error) {
+    if (isHeic) throw new Error(`Não foi possível converter ${file.name}. Tente salvar a imagem como JPG e enviar novamente.`);
     return {
       main: file,
       thumbnail: null,
