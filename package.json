@@ -14,7 +14,8 @@
     "react": "19.0.9",
     "react-dom": "19.0.9",
     "fflate": "0.8.2",
-    "tus-js-client": "4.3.1"
+    "tus-js-client": "4.3.1",
+    "heic2any": "0.0.4"
   },
   "devDependencies": {
     "vite": "6.4.4"
