@@ -211,3 +211,46 @@
   .breaking-group-photo .breaking-image-stamp{font-size:8px}
   .breaking-group-photo .breaking-image-caption{font-size:7px;letter-spacing:.8px}
 }
+
+
+/* Manchete principal em formato editorial vertical: foto acima, texto abaixo */
+.breaking-lead-story{
+  grid-template-columns:minmax(0,1fr);
+  gap:22px;
+}
+.breaking-group-photo{
+  width:100%;
+  min-height:0;
+  aspect-ratio:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#100d0e;
+}
+.breaking-group-photo img{
+  display:block;
+  width:100%;
+  height:auto;
+  min-height:0;
+  max-height: min(72vw, 720px);
+  object-fit:contain;
+  object-position:center;
+}
+.breaking-group-photo::after{
+  background:
+    linear-gradient(180deg,rgba(17,12,13,.02) 58%,rgba(17,12,13,.16) 78%,rgba(17,12,13,.88) 100%),
+    repeating-linear-gradient(0deg,transparent 0 5px,rgba(220,190,150,.025) 5px 6px);
+}
+.breaking-story-copy{
+  align-self:stretch;
+  padding:0 4px 4px;
+}
+@media(max-width:760px){
+  .breaking-lead-story{grid-template-columns:minmax(0,1fr);gap:16px}
+  .breaking-group-photo,.breaking-group-photo img{min-height:0}
+  .breaking-group-photo img{max-height:none}
+}
+@media(max-width:640px){
+  .breaking-lead-story{gap:14px}
+  .breaking-group-photo img{max-height:none;object-fit:contain}
+}
