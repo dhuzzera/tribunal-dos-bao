@@ -6,8 +6,18 @@ import ArchiveImporter from './ArchiveImporter';
 import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, Tags, CheckSquare, Square, Users, Save } from 'lucide-react';
 
 const BUCKET = 'tribunal-gallery';
-const MAX_UPLOAD = 50 * 1024 * 1024;
+const MAX_UPLOAD = 250 * 1024 * 1024;
 const HEIC_TYPES = ['image/heic', 'image/heif', 'image/heic-sequence', 'image/heif-sequence'];
+const IMAGE_EXTENSIONS = new Set(['jpg','jpeg','png','webp','gif','avif','bmp','tif','tiff','svg','ico','heic','heif','jxl','raw','cr2','cr3','nef','nrw','arw','dng','orf','rw2','raf','pef','srw','3fr','ari','bay','cap','data','dcs','dcr','drf','eip','erf','fff','gpr','iiq','k25','kdc','mdc','mef','mos','mrw','obm','ptx','pxn','r3d','rwz','x3f']);
+const VIDEO_EXTENSIONS = new Set(['mp4','m4v','mov','qt','webm','mkv','avi','mpg','mpeg','mpe','mpv','m2v','m4v','3gp','3g2','ogv','ogg','wmv','asf','flv','f4v','vob','mts','m2ts','ts','mxf','rm','rmvb','divx','hevc','h264','h265']);
+const VIDEO_MIME_BY_EXTENSION = { mp4:'video/mp4', m4v:'video/mp4', mov:'video/quicktime', qt:'video/quicktime', webm:'video/webm', ogv:'video/ogg', ogg:'video/ogg', '3gp':'video/3gpp', '3g2':'video/3gpp2', avi:'video/x-msvideo', mkv:'video/x-matroska', mpg:'video/mpeg', mpeg:'video/mpeg', wmv:'video/x-ms-wmv', flv:'video/x-flv', mxf:'application/mxf', mts:'video/mp2t', m2ts:'video/mp2t', ts:'video/mp2t' };
+function getMediaKind(file) {
+  const ext = file.name.split('.').pop()?.toLowerCase() || '';
+  const mime = file.type?.toLowerCase() || '';
+  if (mime.startsWith('image/') || IMAGE_EXTENSIONS.has(ext)) return 'image';
+  if (mime.startsWith('video/') || VIDEO_EXTENSIONS.has(ext)) return 'video';
+  return null;
+}
 
 function isHeicAsset(asset) {
   const extension = asset.original_filename?.split('.').pop()?.toLowerCase();
@@ -110,17 +120,17 @@ export default function Gallery({ isAdmin, memberId = null }) {
     try {
       let uploaded = 0;
       for (const file of files) {
-        if (file.size > MAX_UPLOAD) throw new Error(`${file.name}: limite de 50 MB por arquivo nesta primeira versão.`);
+        if (file.size > MAX_UPLOAD) throw new Error(`${file.name}: limite atual de 250 MB por arquivo.`);
         const extension = file.name.split('.').pop()?.toLowerCase() || '';
         const isHeic = ['heic', 'heif'].includes(extension) || HEIC_TYPES.includes(file.type.toLowerCase());
-        const mediaKind = file.type.startsWith('video/') ? 'video' : (file.type.startsWith('image/') || isHeic) ? 'image' : null;
+        const mediaKind = getMediaKind(file);
         if (!mediaKind) throw new Error(`${file.name}: formato não suportado.`);
         const hash = await sha256File(file);
         const { data: duplicate, error: duplicateError } = await supabase.from('gallery_assets').select('id').eq('content_sha256', hash).limit(1);
         if (duplicateError) throw duplicateError;
         if (duplicate?.length) continue;
         const optimized = mediaKind === 'image' ? await optimizePhoto(file) : {
-          main: file, ...(await createVideoThumbnail(file).catch(() => null)), contentType: file.type, extension: file.name.split('.').pop()?.toLowerCase() || 'mp4',
+          main: file, ...(await createVideoThumbnail(file).catch(() => null)), contentType: file.type || VIDEO_MIME_BY_EXTENSION[extension] || 'application/octet-stream', extension: extension || 'bin',
         };
         const id = crypto.randomUUID();
         const storagePath = `gallery/${id}.${optimized.extension}`;
@@ -224,8 +234,8 @@ export default function Gallery({ isAdmin, memberId = null }) {
     {!memberId && <p className="section-intro">Fotos e vídeos enviados pelo grupo. Imagens são otimizadas no navegador antes do upload; cada registro pode ter vários participantes associados.</p>}
     {isAdmin && !memberId && <ArchiveImporter onImported={load} />}
     <div className="gallery-upload">
-      <div className="gallery-upload-head"><ImagePlus size={22}/><div><strong>Contribuir com o arquivo</strong><small>Até 50 MB por arquivo · fotos e vídeos · publicação após aprovação</small></div></div>
-      <input type="file" accept="image/*,.heic,.heif,video/mp4,video/quicktime,video/webm,video/3gpp" multiple onChange={(e) => setFiles([...e.target.files || []])} disabled={busy}/>
+      <div className="gallery-upload-head"><ImagePlus size={22}/><div><strong>Contribuir com o arquivo</strong><small>Até 250 MB por arquivo · formatos variados de fotos e vídeos · publicação após aprovação</small></div></div>
+      <input type="file" accept="image/*,video/*,.heic,.heif,.avif,.tif,.tiff,.bmp,.svg,.jxl,.raw,.cr2,.cr3,.nef,.arw,.dng,.orf,.rw2,.raf,.pef,.srw,.mp4,.m4v,.mov,.qt,.webm,.mkv,.avi,.mpg,.mpeg,.mpe,.mpv,.m2v,.3gp,.3g2,.ogv,.ogg,.wmv,.asf,.flv,.f4v,.vob,.mts,.m2ts,.ts,.mxf,.rm,.rmvb,.divx,.hevc,.h264,.h265" multiple onChange={(e) => setFiles([...e.target.files || []])} disabled={busy}/>
       {files.length > 0 && <div className="gallery-file-list">{files.map((file) => <span key={file.name}>{file.name} · {formatBytes(file.size)}</span>)}</div>}
       <div className="gallery-upload-options">
         <select value={groupId} onChange={(e) => setGroupId(e.target.value)}><option value="">Grupo (opcional)</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
