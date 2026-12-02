@@ -99,3 +99,23 @@
 .byline strong,.profile-byline strong{color:#e2bd82;font-weight:700}
 .profile-byline{margin-top:22px;padding-top:12px;border-top:1px solid #d4b17f55;color:#d0bba9;font:9px 'DM Mono',monospace;letter-spacing:1.2px}
 @media(max-width:640px){.byline,.profile-byline{font-size:8px;letter-spacing:.7px}}
+
+
+/* Galeria moderada do Tribunal */
+.gallery-area{width:100%}.gallery-upload{margin:22px 0 28px;padding:20px;border:1px solid #59404b;background:linear-gradient(135deg,#21171e,#171217);border-radius:9px}
+.gallery-upload-head{display:flex;align-items:center;gap:13px;color:var(--gold);margin-bottom:16px}
+.gallery-upload-head strong,.gallery-upload-head small{display:block}.gallery-upload-head strong{color:#f0e2d0;font:600 16px 'Playfair Display',serif}.gallery-upload-head small{margin-top:4px;color:#9d8d96;font-size:11px}
+.gallery-upload input[type=file]{display:block;width:100%;padding:13px;border:1px dashed #6c4b5a;background:#100d10;color:#b9aab1;border-radius:6px;font-size:12px}
+.gallery-file-list{display:grid;gap:5px;margin:12px 0;color:#c8b4a4;font:10px 'DM Mono',monospace}
+.gallery-upload-options{display:grid;grid-template-columns:minmax(140px,.7fr) minmax(180px,1.3fr) auto;gap:10px;margin-top:12px}
+.gallery-upload-options select,.gallery-upload-options input,.gallery-tag-row select{min-width:0;width:100%;height:40px;padding:0 11px;border:1px solid #493640;background:#100d10;color:#e9dce2;border-radius:5px;font:11px 'DM Sans',sans-serif}
+.gallery-filters{display:flex;gap:8px;margin:20px 0}.gallery-filters button{padding:9px 13px;border:1px solid #493640;border-radius:5px;background:transparent;color:#a99ba3;font:10px 'DM Mono',monospace;cursor:pointer}.gallery-filters button.active{border-color:var(--gold);color:#f0d7b4;background:#392831}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 35px}
+.gallery-card{min-width:0;overflow:hidden;border:1px solid #3c2a34;border-radius:8px;background:#1b151a}
+.gallery-media{display:grid;place-items:center;height:210px;background:#100d10;overflow:hidden}.gallery-media img{width:100%;height:100%;object-fit:cover;transition:transform .25s}.gallery-card:hover .gallery-media img{transform:scale(1.035)}
+.gallery-video{display:flex;flex-direction:column;align-items:center;gap:10px;color:#d4b17f;font:10px 'DM Mono',monospace;letter-spacing:2px}
+.gallery-card-info{padding:13px}.gallery-card-info>strong{display:block;overflow-wrap:anywhere;color:#eadde3;font:600 14px 'Playfair Display',serif}.gallery-card-info>small{display:block;margin-top:7px;color:#8f8089;font:9px 'DM Mono',monospace}
+.gallery-tag-row{display:flex;gap:7px;margin-top:12px}.gallery-tag-row button{width:40px;flex:0 0 40px;border:1px solid #604653;background:#2c1d26;color:#d8b17c;border-radius:5px;cursor:pointer}.gallery-tag-row button:disabled{opacity:.4;cursor:not-allowed}
+.gallery-moderation{display:flex;gap:7px;margin-top:12px}.gallery-moderation button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;padding:8px 5px;border:1px solid #594b39;background:#282018;color:#e6c99f;border-radius:4px;font:9px 'DM Mono',monospace;cursor:pointer}.gallery-moderation button:last-child{border-color:#68414b;color:#e5aeb5;background:#2a1920}
+@media(max-width:1050px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-upload-options{grid-template-columns:1fr 1fr}.gallery-upload-options .import-submit{grid-column:1/-1}}
+@media(max-width:640px){.gallery-grid{grid-template-columns:1fr}.gallery-media{height:240px}.gallery-upload{padding:15px}.gallery-upload-options{grid-template-columns:1fr}.gallery-upload-options .import-submit{grid-column:auto}}
