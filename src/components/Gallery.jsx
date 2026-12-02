@@ -1,6 +1,7 @@
 import React from 'react';
 import { supabase } from '../lib/supabase';
 import { optimizePhoto, sha256File, formatBytes } from '../lib/media-optimizer';
+import ArchiveImporter from './ArchiveImporter';
 import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, Tags } from 'lucide-react';
 
 const BUCKET = 'tribunal-gallery';
@@ -131,6 +132,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
   return <section className="gallery-area">
     <div className="section-heading"><div><div className="eyebrow">04 / ARQUIVO FOTOGRÁFICO</div><h2>{memberId ? 'Aparições documentadas' : 'Galeria dos Bão'}</h2></div><span className="coming">ACERVO MODERADO</span></div>
     {!memberId && <p className="section-intro">Fotos e vídeos enviados pelo grupo. Imagens são otimizadas no navegador antes do upload; vídeos originais são preservados nesta etapa.</p>}
+    {isAdmin && !memberId && <ArchiveImporter onImported={load} />}
     <div className="gallery-upload">
       <div className="gallery-upload-head"><ImagePlus size={22}/><div><strong>Contribuir com o arquivo</strong><small>Até 50 MB por arquivo · fotos e vídeos · publicação após aprovação</small></div></div>
       <input type="file" accept="image/*,video/mp4,video/quicktime,video/webm,video/3gpp" multiple onChange={(e) => setFiles([...e.target.files || []])} disabled={busy}/>
