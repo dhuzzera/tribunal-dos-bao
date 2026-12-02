@@ -20,8 +20,7 @@ function parseChat(text) {
     const rawBody = text.slice(start, end).replace(/\r?\n$/, '');
     const [day, month, year] = match[1].split('/').map(Number);
     const [hour, minute, second] = match[2].split(':').map(Number);
-    const localDate = new Date(year, month - 1, day, hour, minute, second);
-    const iso = new Date(localDate.getTime() - localDate.getTimezoneOffset() * 60000).toISOString();
+    const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}-03:00`;
     const sender = match[3].replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim();
     const body = rawBody.replace(/^[\u200e\u200f\u202a-\u202e]+/, '').trimEnd();
     return { sender, body, sent_at: iso };
@@ -77,11 +76,11 @@ export default function Importer({ onImported }) {
       const counts = new Map();
       for (let i = 0; i < parsed.length; i += BATCH) {
         const slice = parsed.slice(i, i + BATCH);
-        const rows = await Promise.all(slice.map(async (m) => {
+        const rows = await Promise.all(slice.map(async (m, offset) => {
           const isSystem = m.sender === group.name;
           const memberId = isSystem ? null : memberMap.get(m.sender) ?? null;
           if (memberId) counts.set(memberId, (counts.get(memberId) ?? 0) + 1);
-          const sourceKey = await sha(`${group.id}\u001f${m.sent_at}\u001f${m.sender}\u001f${m.body}`);
+          const sourceKey = await sha(`${group.id}\u001f${i + offset}\u001f${m.sent_at}\u001f${m.sender}\u001f${m.body}`);
           return { group_id: group.id, member_id: memberId, source_message_key: sourceKey, sender_name_original: m.sender, body: m.body, message_type: classify(m.body, isSystem), sent_at: m.sent_at, metadata: { imported_from: file.name } };
         }));
         const { error: insertError } = await supabase.from('messages').upsert(rows, { onConflict: 'group_id,source_message_key', ignoreDuplicates: true });
