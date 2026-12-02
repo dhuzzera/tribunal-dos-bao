@@ -105,7 +105,10 @@ export default function Gallery({ isAdmin, memberId = null }) {
         return { ...row, people: tagsByAsset.get(row.id) || [], previewUrl: signed[0]?.data?.signedUrl || '', mediaUrl: signed.at(-1)?.data?.signedUrl || '' };
       }));
       setAssets(withUrls);
-      setMembers(memberResult.data || []);
+      const excludedMemberNames = new Set(['você', 'meta ai', 'os bão ala solteira']);
+      setMembers((memberResult.data || []).filter((member) =>
+        !excludedMemberNames.has((member.display_name || '').trim().toLocaleLowerCase('pt-BR'))
+      ));
       setGroups(groupResult.data || []);
       setSelectedAssets((old) => old.filter((id) => withUrls.some((asset) => asset.id === id)));
     } catch (e) { setError(e.message || 'Não foi possível carregar a galeria.'); }
