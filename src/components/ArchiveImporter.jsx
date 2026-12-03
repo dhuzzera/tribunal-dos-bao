@@ -12,7 +12,7 @@ const base=s=>(s||'').split('/').pop()||s;
 const ext=s=>base(s).split('.').pop()?.toLowerCase()||'';
 const bytesOf=chunks=>{const out=new Uint8Array(chunks.reduce((n,c)=>n+c.length,0));let p=0;for(const c of chunks){out.set(c,p);p+=c.length;}return out;};
 const blobOf=(chunks,type)=>new Blob(chunks,{type});
-const groupName=path=>{const parts=path.split('/').filter(Boolean);return parts.length>1?parts[parts.length-2]:base(path).replace(/_chat\.txt$/i,'').replace(/\.txt$/i,'');};
+const groupName=path=>{const parts=path.split('/').filter(Boolean);return parts.length>1?parts[parts.length-2]:base(path).replace(/^WhatsApp Chat - /i,'').replace(/_chat\.txt$/i,'').replace(/\.txt$/i,'');};
 const digestText=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 function parseChat(text){
  const patterns=[/(?:^|\r?\n)[\u200e\u200f\u202a-\u202e]*\[(\d{2}\/\d{2}\/\d{4}),\s*(\d{2}:\d{2}(?::\d{2})?)\]\s*([^:\r\n]+):\s*/g,/(?:^|\r?\n)[\u200e\u200f\u202a-\u202e]*(\d{2}\/\d{2}\/\d{4}),\s*(\d{2}:\d{2}(?::\d{2})?)\s*-\s*([^:\r\n]+):\s*/g];
@@ -44,7 +44,7 @@ export default function ArchiveImporter({onImported}){
  async function inspect(selected){
   setFile(selected);setPreview(null);setConfirmed(false);setError('');setResult(null);if(!selected)return;
   if(selected.size>ZIP_LIMIT){setError('O ZIP ultrapassa 2,5 GB. Divida o arquivo em partes.');return;}
-  try{const chats=[];await walkZip(selected,(path,chunks)=>{if(/_chat\.txt$/i.test(path)){const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));chats.push({path,name:groupName(path),messages});}});
+  try{const chats=[];await walkZip(selected,(path,chunks)=>{if(/\.txt$/i.test(path)){const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});}});
    if(!chats.length||chats.some(c=>!c.messages.length))throw new Error('Não encontrei conversas válidas. Use uma pasta por grupo contendo _chat.txt e suas mídias.');
    if(chats.length>1&&chats.some(c=>!c.path.includes('/')))throw new Error('Com vários grupos, cada _chat.txt precisa estar dentro de uma pasta com o nome do grupo.');
    setPreview({groups:chats.map(c=>({name:c.name,count:c.messages.length,people:new Set(c.messages.map(m=>m.sender)).size})),messages:chats.reduce((n,c)=>n+c.messages.length,0)});
@@ -55,7 +55,7 @@ export default function ArchiveImporter({onImported}){
   const report={groups:0,messages:0,media:0,duplicates:0,unmatched:0,failed:[]};
   try{
    const chats=[];setProgress({percent:1,label:'Lendo conversas em fluxo…'});
-   await walkZip(file,(path,chunks)=>{if(/_chat\.txt$/i.test(path))chats.push({path,name:groupName(path),messages:parseChat(new TextDecoder().decode(bytesOf(chunks)))});});
+   await walkZip(file,(path,chunks)=>{if(/\.txt$/i.test(path)){const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});}});
    const {data:auth,error:authErr}=await supabase.auth.getSession();if(authErr||!auth.session?.access_token)throw new Error('Sessão expirada. Entre novamente.');
    const [{data:members,error:me},{data:aliases,error:ae},{data:groups,error:ge}]=await Promise.all([supabase.from('members').select('id,display_name'),supabase.from('member_aliases').select('member_id,alias'),supabase.from('chat_groups').select('id,name')]);
    if(me)throw me;if(ae)throw ae;if(ge)throw ge;
@@ -76,7 +76,7 @@ export default function ArchiveImporter({onImported}){
    const attachmentMap=new Map();chats.forEach(c=>c.messages.forEach(m=>{const f=attachment(m.body);if(f)attachmentMap.set(`${c.path.split('/').slice(0,-1).join('/')}|${clean(base(f))}`,{chat:c,message:m});}));
    const {data:session}=await supabase.auth.getSession(),token=session.session.access_token,userId=session.session.user.id;
    await walkZip(file,async(path,chunks,size)=>{
-    if(/_chat\.txt$/i.test(path))return;const kind=typeOf(path);if(!kind)return;if(size>MEDIA_LIMIT){report.failed.push(`${path}: maior que 250 MB`);return;}
+    if(/\.txt$/i.test(path))return;const kind=typeOf(path);if(!kind)return;if(size>MEDIA_LIMIT){report.failed.push(`${path}: maior que 250 MB`);return;}
     const parent=path.split('/').slice(0,-1).join('/'),match=attachmentMap.get(`${parent}|${clean(base(path))}`)||null;
     const fileMatches=[...attachmentMap.entries()].filter(([key])=>key.endsWith('|'+clean(base(path))));
     const resolved=match||(fileMatches.length===1?fileMatches[0][1]:null);
