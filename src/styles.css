@@ -450,3 +450,20 @@
 .dossier-theme-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}.dossier-theme-list span{padding:7px 10px;border:1px solid rgba(198,168,108,.25);border-radius:999px;color:#d8c9ad;background:rgba(198,168,108,.07);font-size:11px}
 .dossier-depth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dossier-depth-grid article{padding:15px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.025)}.dossier-depth-grid article p{margin:9px 0 0;color:#d0cbc2;font-size:13px;line-height:1.7}
 @media(max-width:680px){.dossier-deep-dive{padding:15px;margin-top:16px}.dossier-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dossier-metric-grid>div{padding:12px}.dossier-metric-foot{display:grid;grid-template-columns:1fr 1fr;gap:9px}.dossier-depth-grid{grid-template-columns:1fr}.deep-dive-heading h4{font-size:19px}}
+
+
+.import-general-drop{display:grid;gap:12px;padding:20px;border:1px dashed var(--line-strong);border-radius:14px;background:var(--surface-soft)}
+.import-general-drop .file-picker{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;cursor:pointer}
+.import-general-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.import-general-drop p,.import-general-note{margin:0;color:var(--muted);font-size:.82rem;line-height:1.55}
+.import-general-list{display:grid;gap:12px;margin-top:18px}
+.import-general-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:.82rem}
+.import-general-summary strong{color:var(--text)}
+.import-general-item{display:grid;grid-template-columns:22px minmax(0,1fr) 34px;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px}
+.import-general-item>div{display:grid;gap:4px;min-width:0}
+.import-general-item strong{overflow-wrap:anywhere}
+.import-general-item small{color:var(--muted);font-size:.75rem;overflow-wrap:anywhere}
+.import-general-item button{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted)}
+.import-general-list>.import-submit{width:100%;min-height:48px}
+.import-general-note{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:600px){.import-general-drop{padding:14px}.import-general-item{padding:11px;gap:8px}.import-general-summary{display:grid}}
