@@ -102,7 +102,7 @@ export default function Importer({ onImported }) {
 
       const people = [...new Set(parsed.map((m) => m.sender).filter((name) => name !== group.name))];
       const membershipTotal = people.length;
-      const total = parsed.length + people.length + membershipTotal;
+      let total = parsed.length + people.length + membershipTotal;
       let done = 0;
       const updateProgress = (stage, patch = {}) => {
         const elapsed = Math.max(1, (Date.now() - startedAtRef.current) / 1000);
@@ -160,6 +160,7 @@ export default function Importer({ onImported }) {
       }));
       // Atualiza o total para refletir apenas participantes efetivamente vinculados.
       const adjustedTotal = parsed.length + people.length + membershipRows.length;
+      total = adjustedTotal;
       setProgress((current) => ({ ...current, total: adjustedTotal, membershipsTotal: membershipRows.length }));
       for (let i = 0; i < membershipRows.length; i += 100) {
         const batch = membershipRows.slice(i, i + 100);
