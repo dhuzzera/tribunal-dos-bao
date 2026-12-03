@@ -42,17 +42,18 @@ function tusUpload(blob,path,type,token,onProgress){
 export default function ArchiveImporter({onImported}){
  const [files,setFiles]=React.useState([]),[preview,setPreview]=React.useState(null),[busy,setBusy]=React.useState(false),[progress,setProgress]=React.useState({percent:0,label:''}),[error,setError]=React.useState(''),[result,setResult]=React.useState(null);
  async function inspect(selection){
-  const selected=Array.from(selection||[]);setFiles(selected);setPreview(null);setError('');setResult(null);if(!selected.length)return;
-  try{const archives=[];for(let index=0;index<selected.length;index++){const zip=selected[index];if(zip.size>ZIP_LIMIT)throw new Error(`${zip.name}: ultrapassa 2,5 GB.`);const chats=[];setProgress({percent:Math.round(index/selected.length*100),label:`Analisando ${zip.name} (${index+1}/${selected.length})…`});await walkZip(zip,(path,chunks)=>{const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});},path=>/\.txt$/i.test(path));if(!chats.length)throw new Error(`Não encontrei conversa válida em ${zip.name}.`);if(chats.length>1&&chats.some(c=>!c.path.includes('/')))throw new Error(`${zip.name}: com vários grupos, cada conversa precisa estar dentro de uma pasta com o nome do grupo.`);archives.push({file:zip,groups:chats.map(c=>({name:c.name,count:c.messages.length,people:new Set(c.messages.map(m=>m.sender)).size})),messages:chats.reduce((n,c)=>n+c.messages.length,0)});}
-   const allGroups=archives.flatMap(a=>a.groups);setPreview({archives,groups:allGroups,messages:archives.reduce((n,a)=>n+a.messages,0)});
-  }catch(e){setFiles([]);setError(e.message||'Falha ao analisar ZIP.');}
+  const selected=Array.from(selection||[]);if(!selected.length)return;
+  const invalid=selected.find(file=>file.size>ZIP_LIMIT);
+  if(invalid){setError(`${invalid.name}: ultrapassa 2,5 GB.`);return;}
+  setFiles(selected);setPreview({messages:0,groups:[]});setError('');setResult(null);
+  await run(selected);
  }
- async function run(){
-  if(!files.length||!preview||busy)return;setBusy(true);setError('');setResult(null);
+ async function run(queue=files){
+  if(!queue.length||busy)return;setBusy(true);setError('');setResult(null);
   const report={groups:0,messages:0,media:0,duplicates:0,unmatched:0,failed:[]};
   try{
-   for(let archiveIndex=0;archiveIndex<files.length;archiveIndex++){const file=files[archiveIndex];try{
-   const chats=[];setProgress({percent:Math.round(archiveIndex/files.length*100),label:`Lendo ${file.name} (${archiveIndex+1}/${files.length})…`});
+   for(let archiveIndex=0;archiveIndex<queue.length;archiveIndex++){const file=queue[archiveIndex];try{
+   const chats=[];setProgress({percent:Math.round(archiveIndex/queue.length*100),label:`Lendo ${file.name} (${archiveIndex+1}/${files.length})…`});
    await walkZip(file,(path,chunks)=>{const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});},path=>/\.txt$/i.test(path));
    const {data:auth,error:authErr}=await supabase.auth.getSession();if(authErr||!auth.session?.access_token)throw new Error('Sessão expirada. Entre novamente.');
    const [{data:members,error:me},{data:aliases,error:ae},{data:groups,error:ge}]=await Promise.all([supabase.from('members').select('id,display_name'),supabase.from('member_aliases').select('member_id,alias'),supabase.from('chat_groups').select('id,name')]);
@@ -67,7 +68,7 @@ export default function ArchiveImporter({onImported}){
     for(let i=0;i<senders.length;i+=100){const batch=await Promise.all(senders.slice(i,i+100).map(async n=>({display_name:n,slug:`${clean(n).replace(/\s+/g,'-')}-${(await digestText(n)).slice(0,8)}`,is_active:true})));const {data,error:e}=await supabase.from('members').upsert(batch,{onConflict:'slug'}).select('id,display_name');if(e)throw e;(data||[]).forEach(m=>memberMap.set(clean(m.display_name),m.id));}
     const rows=await Promise.all(chat.messages.map(async(m,i)=>({group_id:group.id,member_id:clean(m.sender)===key?null:memberMap.get(clean(m.sender))||null,source_message_key:await digestText(`${group.id}| ${i}|${m.sent_at}|${m.sender}|${m.body}`),sender_name_original:m.sender,body:m.body,message_type:clean(m.sender)===key?'system':/figurinha omitida/i.test(m.body)?'sticker':/imagem ocultada/i.test(m.body)?'image':/vídeo omitido/i.test(m.body)?'video':/áudio ocultado|áudio omitido|mensagem de voz/i.test(m.body)?'audio':'text',sent_at:m.sent_at,metadata:{imported_from:file.name,source_chat:chat.path}})));
     const counts=new Map();chat.messages.forEach(m=>{const id=memberMap.get(clean(m.sender));if(id)counts.set(id,(counts.get(id)||0)+1);});
-    for(let i=0;i<rows.length;i+=BATCH){const {error:e}=await supabase.from('messages').upsert(rows.slice(i,i+BATCH),{onConflict:'group_id,source_message_key',ignoreDuplicates:true});if(e)throw e;report.messages+=Math.min(BATCH,rows.length-i);setProgress({percent:Math.min(45,Math.round(report.messages/preview.messages*45)),label:`Mensagens: ${report.messages}/${preview.messages}`});}
+    for(let i=0;i<rows.length;i+=BATCH){const {error:e}=await supabase.from('messages').upsert(rows.slice(i,i+BATCH),{onConflict:'group_id,source_message_key',ignoreDuplicates:true});if(e)throw e;report.messages+=Math.min(BATCH,rows.length-i);setProgress({percent:Math.min(45,Math.min(45,20+Math.round(report.messages/Math.max(1,report.messages+ BATCH)*25))),label:`Mensagens: ${report.messages}/${preview.messages}`});}
     const links=[...counts].map(([member_id,message_count])=>({group_id:group.id,member_id,message_count}));for(let i=0;i<links.length;i+=BATCH){const {error:e}=await supabase.from('group_members').upsert(links.slice(i,i+BATCH),{onConflict:'group_id,member_id'});if(e)throw e;}
     await supabase.from('chat_groups').update({imported_at:new Date().toISOString(),source_file_name:file.name}).eq('id',group.id);report.groups++;
    }
@@ -100,12 +101,11 @@ export default function ArchiveImporter({onImported}){
  }
  return <section className="gallery-batch-import">
   <div className="gallery-upload-head"><Archive size={22}/><div><strong>Importação geral — WhatsApp</strong><small>Vários grupos em um ZIP · leitura em fluxo · publicação automática</small></div></div>
-  <p>Selecione um ou vários ZIPs de uma vez. A fila importa um arquivo por vez, em sequência. Cada ZIP pode ter até 2,5 GB e cada mídia até 250 MB. O arquivo inteiro não é carregado de uma vez na memória do iPhone.</p>
+  <p>Selecione os ZIPs e a importação começa automaticamente, um arquivo por vez. Cada ZIP pode ter até 2,5 GB e cada mídia até 250 MB.</p>
   <input type="file" accept=".zip,application/zip" multiple disabled={busy} onChange={e=>inspect(e.target.files)}/>
   {progress.label&&!preview&&<div className="gallery-batch-progress"><div><strong>Analisando</strong><span>{progress.label}</span></div></div>}
   {files.length>0&&<div className="gallery-batch-file">{files.map(f=><small key={`${f.name}-${f.size}-${f.lastModified}`}>{f.name} · {formatBytes(f.size)}</small>)}</div>}
-  {preview&&<div className="gallery-batch-result"><strong><CheckCircle2 size={17}/> Pacote analisado</strong><span>{files.length} ZIPs na fila · {preview.groups.length} grupos · {preview.messages.toLocaleString('pt-BR')} mensagens</span>{preview.groups.map(g=><small key={g.name}>{g.name}: {g.count.toLocaleString('pt-BR')} mensagens · {g.people} remetentes</small>)}</div>}
-  <button className="import-submit" type="button" disabled={!preview||busy} onClick={run}>{busy?<LoaderCircle className="spin" size={15}/>:<UploadCloud size={15}/>} {busy?'IMPORTANDO…':'IMPORTAR TODOS OS GRUPOS'}</button>
+  <button className="import-submit" type="button" disabled={!files.length||busy} onClick={()=>run(files)}>{busy?<LoaderCircle className="spin" size={15}/>:<UploadCloud size={15}/>} {busy?'IMPORTANDO…':'INICIAR IMPORTAÇÃO'}</button>
   {busy&&<div className="gallery-batch-progress"><div><strong>{progress.percent}%</strong><span>{progress.label}</span></div><progress max="100" value={progress.percent}/></div>}
   {error&&<p className="import-error"><AlertTriangle size={16}/>{error}</p>}
   {result&&<div className="gallery-batch-result"><strong><CheckCircle2 size={17}/> Concluído</strong><span>{result.groups} grupos · {result.messages.toLocaleString('pt-BR')} mensagens · {result.media} mídias publicadas</span><span>{result.duplicates} duplicados ignorados · {result.unmatched} sem grupo identificado</span>{result.failed.length>0&&<details><summary>{result.failed.length} arquivos com falha</summary>{result.failed.map(x=><small key={x}>{x}</small>)}</details>}</div>}
