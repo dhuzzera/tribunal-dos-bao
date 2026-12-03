@@ -13,7 +13,7 @@ const MIME = {
   gif: 'image/gif', heic: 'image/heic', heif: 'image/heif',
   mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', '3gp': 'video/3gpp',
   mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/ogg',
-  wav: 'audio/wav', amr: 'audio/amr', 3ga: 'audio/3gpp',
+  wav: 'audio/wav', amr: 'audio/amr', '3ga': 'audio/3gpp',
 };
 
 function extensionOf(name) {
