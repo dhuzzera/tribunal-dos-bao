@@ -101,7 +101,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
       if (memberId) {
         const links = (tagResult.data || []).filter((link) => link.member_id === memberId && link.status === 'approved');
         const ids = new Set(links.map((link) => link.asset_id));
-        rows = rows.filter((row) => ids.has(row.id));
+        rows = rows.filter((row) => row.sender_member_id === memberId || ids.has(row.id));
       }
       const tagsByAsset = new Map();
       (tagResult.data || []).forEach((link) => {
