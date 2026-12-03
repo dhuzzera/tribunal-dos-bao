@@ -2,7 +2,7 @@ import React from 'react';
 import { supabase } from '../lib/supabase';
 import { optimizePhoto, createVideoThumbnail, sha256File, formatBytes } from '../lib/media-optimizer';
 const ArchiveImporter = React.lazy(() => import('./ArchiveImporter'));
-import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, Tags, CheckSquare, Square, Users, Save } from 'lucide-react';
+import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, Tags, CheckSquare, Square, Users, Save, FileAudio, FileText, Download } from 'lucide-react';
 
 const BUCKET = 'tribunal-gallery';
 const MAX_UPLOAD = 250 * 1024 * 1024;
@@ -278,7 +278,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
         return <article className="gallery-card" key={asset.id}>
           {isAdmin && filter === 'pending' && <label className="gallery-select-card"><input type="checkbox" checked={selectedAssets.includes(asset.id)} onChange={() => setSelectedAssets((old) => toggleValue(old, asset.id))}/> SELECIONAR PARA LOTE</label>}
           <button type="button" className="gallery-media" onClick={() => setLightboxAsset(asset)} aria-label={`Ampliar ${asset.caption || asset.original_filename}`}>
-            {asset.media_kind === 'image' ? (isHeicAsset(asset) && !asset.thumbnail_path ? <HeicPreview src={asset.mediaUrl} alt={asset.caption || asset.original_filename}/> : <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/>) : asset.thumbnail_path ? <span className="gallery-video-thumb"><img src={asset.previewUrl} alt={asset.caption || asset.original_filename} loading="lazy"/><span><Film size={18}/> ASSISTIR VÍDEO</span></span> : <span className="gallery-video-thumb"><Film size={24}/><span>ASSISTIR VÍDEO</span></span>}
+            {asset.media_kind === 'image' ? (isHeicAsset(asset) && !asset.thumbnail_path ? <HeicPreview src={asset.mediaUrl} alt={asset.caption || asset.original_filename}/> : <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/>) : asset.media_kind === 'audio' ? <span className="gallery-video-thumb"><FileAudio size={28}/><span>OUVIR ÁUDIO</span></span> : asset.media_kind === 'document' ? <span className="gallery-video-thumb"><FileText size={28}/><span>ABRIR DOCUMENTO</span></span> : asset.thumbnail_path ? <span className="gallery-video-thumb"><img src={asset.previewUrl} alt={asset.caption || asset.original_filename} loading="lazy"/><span><Film size={18}/> ASSISTIR VÍDEO</span></span> : <span className="gallery-video-thumb"><Film size={24}/><span>ASSISTIR VÍDEO</span></span>}
           </button>
           <div className="gallery-card-info"><div className="evidence-identification"><span>PROVA · {asset.id.slice(0,8).toUpperCase()}</span><b className={`evidence-state evidence-state-${asset.status}`}>{asset.status === 'approved' ? 'APROVADA' : asset.status === 'pending' ? 'EM ANÁLISE' : asset.status.toUpperCase()}</b></div><strong>{asset.caption || asset.original_filename}</strong><small>{asset.media_kind.toUpperCase()} · {formatBytes(asset.file_size_bytes)} · {new Date(asset.created_at).toLocaleDateString('pt-BR')}</small>
             {isAdmin && <div className="gallery-individual-tags"><b><Tags size={14}/> QUEM APARECE NESTA FOTO?</b><div className="gallery-member-checks">{members.map((m) => <label key={m.id}><input type="checkbox" checked={draft.includes(m.id)} onChange={() => setTagDrafts((old) => ({...old,[asset.id]:toggleValue(draft,m.id)}))}/>{m.display_name}</label>)}</div><button type="button" className="gallery-save-tags" disabled={busy || !draft.length} onClick={() => saveTags([asset.id],draft)}><Save size={14}/> SALVAR PARTICIPANTES</button></div>}
@@ -292,7 +292,11 @@ export default function Gallery({ isAdmin, memberId = null }) {
       <div className="lightbox-content">
         {lightboxAsset.media_kind === 'image'
           ? (isHeicAsset(lightboxAsset) && !lightboxAsset.thumbnail_path ? <HeicPreview src={lightboxAsset.mediaUrl} alt={lightboxAsset.caption || lightboxAsset.original_filename}/> : <img src={lightboxAsset.previewUrl || lightboxAsset.mediaUrl} alt={lightboxAsset.caption || lightboxAsset.original_filename}/> )
-          : <video src={lightboxAsset.mediaUrl} controls autoPlay playsInline />}
+          : lightboxAsset.media_kind === 'audio'
+            ? <audio src={lightboxAsset.mediaUrl} controls autoPlay />
+            : lightboxAsset.media_kind === 'document'
+              ? <a href={lightboxAsset.mediaUrl} target="_blank" rel="noreferrer" download={lightboxAsset.original_filename}><FileText size={28}/> ABRIR / BAIXAR DOCUMENTO <Download size={16}/></a>
+              : <video src={lightboxAsset.mediaUrl} controls autoPlay playsInline />}
         <p>{lightboxAsset.caption || lightboxAsset.original_filename}</p>
       </div>
     </div>}
