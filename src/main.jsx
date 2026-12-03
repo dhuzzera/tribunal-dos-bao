@@ -258,7 +258,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
   const filteredTimeline = profileData.evidence.filter((item) => {
     const message = item.messages || {};
     const date = message.sent_at ? new Date(message.sent_at) : null;
-    const day = date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0,10) : '';
+    const day = date && !Number.isNaN(date.getTime()) ? `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}` : '';
     return (timelineFilters.group === 'all' || message.chat_groups?.name === timelineFilters.group)
       && (timelineFilters.type === 'all' || message.message_type === timelineFilters.type)
       && (!timelineFilters.from || (day && day >= timelineFilters.from))
