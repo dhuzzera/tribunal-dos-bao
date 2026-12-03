@@ -115,27 +115,36 @@ function uploadResumable(blob, path, contentType, token, onProgress) {
 }
 async function extractMedia(file, onMedia, onProgress) {
   if (!file.stream) throw new Error('Este navegador não oferece leitura em fluxo para extrair mídias.');
-  let mediaCount = 0, ignoredCount = 0, activePromise = null, activeResolve = null, activeReject = null;
+  let mediaCount = 0, ignoredCount = 0;
+  const completedTasks = [];
   const unzip = new Unzip((entry) => {
     const name = entry.name || '';
     const base = name.split('/').pop();
     const kind = mediaKind(base);
     if (!kind || !base || base.startsWith('._') || name.endsWith('/')) { entry.terminate(); ignoredCount += 1; return; }
-    let chunks = [], size = 0;
-    activePromise = new Promise((resolve, reject) => { activeResolve = resolve; activeReject = reject; });
+    let chunks = [], size = 0, failed = false;
+    let resolveTask, rejectTask;
+    const task = new Promise((resolve, reject) => { resolveTask = resolve; rejectTask = reject; });
     entry.ondata = (error, data, final) => {
-      if (error) { activeReject?.(error); return; }
+      if (error) { rejectTask(error); return; }
       if (data?.length) {
         size += data.length;
-        if (size > MAX_MEDIA) { chunks = []; entry.terminate(); activeReject?.(new Error(base + ': arquivo maior que 250 MB, limite atual da galeria.')); return; }
+        if (size > MAX_MEDIA) {
+          failed = true; chunks = []; entry.terminate();
+          rejectTask(new Error(base + ': arquivo maior que 250 MB, limite atual da galeria.'));
+          return;
+        }
         chunks.push(data);
       }
-      if (final) {
+      if (final && !failed) {
         const blob = new Blob(chunks, { type: MIME[extensionOf(base)] || 'application/octet-stream' });
         chunks = [];
-        Promise.resolve(onMedia({ name: base, path: name, kind, blob })).then(() => { mediaCount += 1; activeResolve?.(); }).catch((err) => activeReject?.(err));
+        Promise.resolve(onMedia({ name: base, path: name, kind, blob }))
+          .then(() => { mediaCount += 1; resolveTask(); })
+          .catch(rejectTask);
       }
     };
+    completedTasks.push(task.catch((error) => { onProgress?.({ error }); }));
     entry.start();
   });
   unzip.register(UnzipInflate);
@@ -144,14 +153,15 @@ async function extractMedia(file, onMedia, onProgress) {
     const part = await reader.read();
     if (part.done) break;
     unzip.push(part.value, false);
-    if (activePromise) {
-      const pending = activePromise; activePromise = null;
-      try { await pending; } catch (error) { onProgress?.({ error }); }
-      activeResolve = null; activeReject = null;
+    // Pause ZIP input only after an entry has fully arrived; then finish its upload
+    // before reading the next chunk, keeping memory bounded to one media file.
+    if (completedTasks.length) {
+      const batch = completedTasks.splice(0, completedTasks.length);
+      await Promise.all(batch);
     }
   }
   unzip.push(new Uint8Array(0), true);
-  if (activePromise) await activePromise;
+  if (completedTasks.length) await Promise.all(completedTasks.splice(0));
   return { mediaCount, ignoredCount };
 }
 
