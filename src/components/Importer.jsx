@@ -8,7 +8,7 @@ const GROUPS = [
   { id: '1f2a3915-7079-4def-96b2-80d7f92e64e7', name: 'Os Bão - Ala Solteira' },
 ];
 const BATCH = 200;
-const clean = (s) => s.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'participante';
+const clean = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'participante';
 const sha = async (value) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const formatDuration = (seconds) => {
   if (!Number.isFinite(seconds) || seconds < 0) return 'Calculando...';
@@ -19,17 +19,17 @@ const formatDuration = (seconds) => {
 const formatNumber = (value) => Number(value || 0).toLocaleString('pt-BR');
 
 function parseChat(text) {
-  const marker = /(?:^|\\r?\\n)[\\u200e\\u200f\\u202a-\\u202e]*\\[(\\d{2}\\/\\d{2}\\/\\d{4}), (\\d{2}:\\d{2}:\\d{2})\\] ([^:\\r\\n]+): /g;
+  const marker = /(?:^|\r?\n)[\u200e\u200f\u202a-\u202e]*\[(\d{2}\/\d{2}\/\d{4}), (\d{2}:\d{2}:\d{2})\] ([^:\r\n]+): /g;
   const matches = [...text.matchAll(marker)];
   return matches.map((match, index) => {
     const start = match.index + match[0].lastIndexOf('] ') + 2;
     const end = matches[index + 1]?.index ?? text.length;
-    const rawBody = text.slice(start, end).replace(/\\r?\\n$/, '');
+    const rawBody = text.slice(start, end).replace(/\r?\n$/, '');
     const [day, month, year] = match[1].split('/').map(Number);
     const [hour, minute, second] = match[2].split(':').map(Number);
     const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}-03:00`;
-    const sender = match[3].replace(/[\\u200e\\u200f\\u202a-\\u202e]/g, '').trim();
-    const body = rawBody.replace(/^[\\u200e\\u200f\\u202a-\\u202e]+/, '').trimEnd();
+    const sender = match[3].replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim();
+    const body = rawBody.replace(/^[\u200e\u200f\u202a-\u202e]+/, '').trimEnd();
     return { sender, body, sent_at: iso };
   }).filter((m) => m.sender && m.body);
 }
@@ -140,7 +140,7 @@ export default function Importer({ onImported }) {
           const isSystem = m.sender === group.name;
           const memberId = isSystem ? null : memberMap.get(m.sender) ?? null;
           if (memberId) counts.set(memberId, (counts.get(memberId) ?? 0) + 1);
-          const sourceKey = await sha(`${group.id}\\u001f${i + offset}\\u001f${m.sent_at}\\u001f${m.sender}\\u001f${m.body}`);
+          const sourceKey = await sha(`${group.id}\u001f${i + offset}\u001f${m.sent_at}\u001f${m.sender}\u001f${m.body}`);
           return {
             group_id: group.id, member_id: memberId, source_message_key: sourceKey,
             sender_name_original: m.sender, body: m.body, message_type: classify(m.body, isSystem),
