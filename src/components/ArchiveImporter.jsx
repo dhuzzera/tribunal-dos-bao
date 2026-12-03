@@ -78,7 +78,9 @@ export default function ArchiveImporter({onImported}){
    await walkZip(file,async(path,chunks,size)=>{
     if(/_chat\.txt$/i.test(path))return;const kind=typeOf(path);if(!kind)return;if(size>MEDIA_LIMIT){report.failed.push(`${path}: maior que 250 MB`);return;}
     const parent=path.split('/').slice(0,-1).join('/'),match=attachmentMap.get(`${parent}|${clean(base(path))}`)||null;
-    const fileMatches=[...attachmentMap.entries()].filter(([key])=>key.endsWith('|'+clean(base(path))));\n    const resolved=match||(fileMatches.length===1?fileMatches[0][1]:null);\n    const group=resolved?.chat.group||(chats.length===1?chats[0].group:null),sender=resolved?.message.sender||null,senderId=sender?memberMap.get(clean(sender))||null:null;
+    const fileMatches=[...attachmentMap.entries()].filter(([key])=>key.endsWith('|'+clean(base(path))));
+    const resolved=match||(fileMatches.length===1?fileMatches[0][1]:null);
+    const group=resolved?.chat.group||(chats.length===1?chats[0].group:null),sender=resolved?.message.sender||null,senderId=sender?memberMap.get(clean(sender))||null:null;
     if(!group)report.unmatched++;
     const mime=MIME[ext(path)]||'application/octet-stream',original=blobOf(chunks,mime),hash=await sha256File(original);
     const {data:dupe,error:de}=await supabase.from('gallery_assets').select('id').eq('content_sha256',hash).limit(1);if(de)throw de;if(dupe?.length){report.duplicates++;return;}
