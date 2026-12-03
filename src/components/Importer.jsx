@@ -123,15 +123,13 @@ async function extractMedia(file, onMedia, onProgress) {
     const kind = mediaKind(base);
     if (!kind || !base || base.startsWith('._') || name.endsWith('/')) { entry.terminate(); ignoredCount += 1; return; }
     let chunks = [], size = 0, failed = false;
-    let resolveTask, rejectTask;
-    const task = new Promise((resolve, reject) => { resolveTask = resolve; rejectTask = reject; });
     entry.ondata = (error, data, final) => {
-      if (error) { rejectTask(error); return; }
+      if (error) { onProgress?.({ error }); failed = true; chunks = []; return; }
       if (data?.length) {
         size += data.length;
         if (size > MAX_MEDIA) {
           failed = true; chunks = []; entry.terminate();
-          rejectTask(new Error(base + ': arquivo maior que 250 MB, limite atual da galeria.'));
+          onProgress?.({ error: new Error(base + ': arquivo maior que 250 MB, limite atual da galeria.') });
           return;
         }
         chunks.push(data);
@@ -139,12 +137,12 @@ async function extractMedia(file, onMedia, onProgress) {
       if (final && !failed) {
         const blob = new Blob(chunks, { type: MIME[extensionOf(base)] || 'application/octet-stream' });
         chunks = [];
-        Promise.resolve(onMedia({ name: base, path: name, kind, blob }))
-          .then(() => { mediaCount += 1; resolveTask(); })
-          .catch(rejectTask);
+        const task = Promise.resolve(onMedia({ name: base, path: name, kind, blob }))
+          .then(() => { mediaCount += 1; })
+          .catch((error) => { onProgress?.({ error }); });
+        completedTasks.push(task);
       }
     };
-    completedTasks.push(task.catch((error) => { onProgress?.({ error }); }));
     entry.start();
   });
   unzip.register(UnzipInflate);
