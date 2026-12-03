@@ -23,3 +23,24 @@
 .mugshot-photo,.booking-photo-frame>img{object-position:50% 18%}
 .mugshot-file:hover .mugshot-photo{transform:scale(1.015)}
 @media(max-width:390px){.mugshot-photo-wrap{height:220px}}
+
+/* Importação: painel de acompanhamento em tempo real */
+.import-live{margin-top:16px;padding:15px;border:1px solid #765d46;background:linear-gradient(135deg,#21191a,#171415);color:#e9ddcf}
+.import-live-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.import-live-heading>div{display:grid;gap:7px;min-width:0}
+.import-live-kicker{display:flex;align-items:center;gap:7px;color:#c7a878;font:7px var(--mono);letter-spacing:1px}
+.import-live-kicker i{width:7px;height:7px;border-radius:50%;background:#d4ad70;box-shadow:0 0 0 4px #d4ad7020;animation:importPulse 1.5s infinite}
+.import-live-kicker .done-dot{background:#9eae83;box-shadow:0 0 0 4px #9eae8320;animation:none}
+.import-live-heading strong{color:#f0e5d8;font-size:12px;line-height:1.5}
+.import-live-percent{color:#e2bd83;font:700 27px var(--mono);font-variant-numeric:tabular-nums}
+.import-live-track{height:9px;margin:14px 0 12px;overflow:hidden;border:1px solid #57443b;background:#100e0f}
+.import-live-track span{display:block;height:100%;background:linear-gradient(90deg,#79543c,#d2ad75);transition:width .35s ease}
+.import-live-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.import-live-stats>span{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;padding:9px;border:1px solid #493a38;background:#1a1617;color:#c6a875}
+.import-live-stats b{color:#f0e5d8;font:700 12px var(--mono);font-variant-numeric:tabular-nums}
+.import-live-stats small{width:100%;padding-left:19px;color:#a99a8e;font-size:8px}
+.import-live-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:#c8b8a6;font:8px var(--mono)}
+.import-live-foot span{display:flex;align-items:center;gap:5px}
+.import-live-note{margin:10px 0 0;color:#9f9186;font-size:8px;line-height:1.6}
+@keyframes importPulse{50%{opacity:.45;box-shadow:0 0 0 7px #d4ad700d}}
+@media(max-width:640px){.import-live{padding:11px}.import-live-heading strong{font-size:10px}.import-live-percent{font-size:23px}.import-live-stats{gap:5px}.import-live-stats>span{gap:4px;padding:7px 5px}.import-live-stats b{font-size:10px}.import-live-stats small{font-size:7px;padding-left:0}.import-live-foot{font-size:7px}.import-live-note{font-size:7px}}
