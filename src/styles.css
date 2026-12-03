@@ -350,3 +350,21 @@
 .evidence-card .evidence-source>span{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;color:#aa9b8b}
 .evidence-card .evidence-source svg{flex:0 0 auto}
 @media(max-width:640px){.evidence-card .evidence-source{font-size:8px;gap:5px}.evidence-card .evidence-source>span{gap:4px}}
+
+
+/* Linha do tempo documental dos dossiês */
+.dossier-timeline .section-intro{max-width:760px;margin:0 0 22px;color:#a99b8b;font-size:13px;line-height:1.7}
+.timeline-list{position:relative;display:grid;gap:0;padding:4px 0 4px 8px}
+.timeline-list::before{content:"";position:absolute;left:25px;top:18px;bottom:18px;width:1px;background:linear-gradient(#b88e5c66,#b88e5c18)}
+.timeline-item{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:0 0 22px}
+.timeline-marker{position:relative;z-index:1;display:flex;justify-content:center;padding-top:2px}
+.timeline-marker span{display:grid;place-items:center;width:34px;height:34px;border:1px solid #b88e5c66;border-radius:50%;background:#171512;color:#c9a36c;font:10px var(--mono)}
+.timeline-content{min-width:0;padding:14px 16px;border:1px solid #ffffff12;border-radius:8px;background:#ffffff05}
+.timeline-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.timeline-meta time,.timeline-content>small{color:#a99b8b;font:10px/1.6 var(--mono)}
+.timeline-meta>span{font:9px var(--mono);letter-spacing:.05em}
+.timeline-meta .direct{color:#c9a36c}.timeline-meta .contextual{color:#9ba8b7}
+.timeline-content blockquote{margin:0;color:#f0e6d9;font-size:14px;line-height:1.7}
+.timeline-content p{margin:9px 0;color:#c8b9a7;font-size:12px;line-height:1.7}
+.timeline-content>small{display:block;margin-top:11px}
+@media(max-width:640px){.timeline-list{padding-left:0}.timeline-list::before{left:17px}.timeline-item{grid-template-columns:26px minmax(0,1fr);gap:9px;padding-bottom:15px}.timeline-marker span{width:26px;height:26px;font-size:8px}.timeline-content{padding:12px}.timeline-content blockquote{font-size:13px}.timeline-meta time{font-size:9px}}
