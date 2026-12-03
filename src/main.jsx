@@ -493,7 +493,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
 
       <main id="inicio" className="main-content">
         <header className="topbar">
-          <div className="topbar-context"><span className="topbar-overline">SEDE · ARQUIVO CENTRAL</span><div className="breadcrumb"><span>TRIBUNAL</span><i>/</i>{({inicio:'SALA DE OPERAÇÕES',plantao:'PLANTÃO DOS BÃO',grupos:'ARQUIVOS DE GRUPO',dossies:'DOSSIÊS PESSOAIS',galeria:'SALA DE EVIDÊNCIAS',ranking:'PROCURADOS DO MÊS',importacao:'ENTRADA DE PROVAS',regras:'PROTOCOLO INTERNO',busca:'BUSCA NO ACERVO'})[activeArea]}</div></div>
+          <div className="topbar-context"><span className="topbar-overline">SEDE · ARQUIVO CENTRAL</span><div className="breadcrumb"><span>TRIBUNAL</span><i>/</i>{({inicio:'SALA DE OPERAÇÕES',plantao:'PLANTÃO DOS BÃO',grupos:'ARQUIVOS DE GRUPO',dossies:'DOSSIÊS PESSOAIS',galeria:'SALA DE EVIDÊNCIAS',ranking:'PROCURADOS DO MÊS',importacao:'ENTRADA DE PROVAS',regras:'PROTOCOLO INTERNO',busca:'BUSCA NO ACERVO',ocorrencias:'LIVRO DE OCORRÊNCIAS'})[activeArea]}</div></div>
           <div className="topbar-right"><span className="secure-status"><i/>{dataError ? 'SINAL INTERROMPIDO' : loading ? 'SINCRONIZANDO' : 'CANAL SEGURO'}</span><span className="session-chip"><span className="session-avatar">{(email || '?').slice(0,1).toUpperCase()}</span><span><b>{isAdmin ? 'ADMINISTRADOR' : 'CONSULTA'}</b><small>{email}</small></span></span><button className="signout-button" type="button" onClick={onSignOut} aria-label="Sair da sessão"><LogOut size={16}/><span>SAIR</span></button></div>
         </header>
 
