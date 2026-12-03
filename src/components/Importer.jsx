@@ -55,6 +55,45 @@ export default function Importer({ onImported }) {
   });
   const [preview, setPreview] = React.useState({});
   const startedAtRef = React.useRef(null);
+  const STORAGE_KEY = 'tribunal-import-state-v1';
+
+  // Recupera o último estado visível e a posição da página após uma atualização.
+  React.useEffect(() => {
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved?.progress) {
+        setProgress(saved.progress);
+        setStatus(saved.wasBusy
+          ? 'A página foi atualizada durante a importação. Selecione novamente o mesmo ZIP e inicie a importação; as mensagens já gravadas não serão duplicadas.'
+          : (saved.status || 'Estado anterior restaurado.'));
+      }
+      const scrollY = Number(window.sessionStorage.getItem('tribunal-scroll-y') || 0);
+      window.requestAnimationFrame(() => window.scrollTo(0, scrollY));
+    } catch (storageError) {
+      console.warn('Não foi possível recuperar o estado da importação.', storageError);
+    }
+
+    let scrollTimer;
+    const saveScroll = () => {
+      window.sessionStorage.setItem('tribunal-scroll-y', String(window.scrollY));
+    };
+    window.addEventListener('scroll', saveScroll, { passive: true });
+    window.addEventListener('pagehide', saveScroll);
+    return () => {
+      window.removeEventListener('scroll', saveScroll);
+      window.removeEventListener('pagehide', saveScroll);
+      window.clearTimeout(scrollTimer);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    try {
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ progress, status, wasBusy: busy }));
+    } catch (storageError) {
+      // A importação continua mesmo se o navegador bloquear o armazenamento local.
+      console.warn('Não foi possível salvar o estado da importação.', storageError);
+    }
+  }, [progress, status, busy]);
 
   React.useEffect(() => {
     if (!busy) return undefined;
