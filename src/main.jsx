@@ -265,7 +265,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
     if (term.length < 2) { setGlobalSearchError('Digite pelo menos 2 caracteres para pesquisar.'); setGlobalResults([]); setGlobalSearchDone(false); return; }
     setGlobalSearchLoading(true); setGlobalSearchError(''); setGlobalSearchDone(false);
     try {
-      const escaped = term.replace(/[\\%_]/g, '\\  const [timelineFilters, setTimelineFilters] = React.useState({ group: 'all', type: 'all', from: '', to: '' });');
+      const escaped = term.replace(/[\\%_]/g, (character) => `\\${character}`);
       const { data: results, error } = await supabase.from('messages')
         .select('id,body,sender_name_original,sent_at,message_type,member_id,chat_groups(name),members(display_name)')
         .ilike('body', `%${escaped}%`)
