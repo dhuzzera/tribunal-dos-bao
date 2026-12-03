@@ -261,6 +261,56 @@ function Dashboard({ onSignOut, email, isAdmin }) {
   const [globalSearchError, setGlobalSearchError] = React.useState('');
   const [globalSearchDone, setGlobalSearchDone] = React.useState(false);
   const [globalFilters, setGlobalFilters] = React.useState({ group: 'all', member: 'all', type: 'all', from: '', to: '' });
+  const [occurrences, setOccurrences] = React.useState([]);
+  const [occurrencesLoading, setOccurrencesLoading] = React.useState(false);
+  const [occurrenceError, setOccurrenceError] = React.useState('');
+  const [occurrenceTitle, setOccurrenceTitle] = React.useState('');
+  const [occurrenceSummary, setOccurrenceSummary] = React.useState('');
+  const [occurrenceDate, setOccurrenceDate] = React.useState('');
+  const [selectedOccurrenceId, setSelectedOccurrenceId] = React.useState('');
+  const [occurrenceSaving, setOccurrenceSaving] = React.useState(false);
+
+
+  async function loadOccurrences() {
+    setOccurrencesLoading(true); setOccurrenceError('');
+    try {
+      const { data: rows, error } = await supabase.from('occurrences')
+        .select('id,title,summary,occurred_at,status,created_at,occurrence_messages(id,message_id,display_order,messages(id,body,sender_name_original,sent_at,message_type,chat_groups(name),members(display_name)))')
+        .order('occurred_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
+      if (error) throw error;
+      setOccurrences(rows || []);
+    } catch (error) { setOccurrenceError(error?.message || 'Não foi possível carregar as ocorrências.'); }
+    finally { setOccurrencesLoading(false); }
+  }
+
+  async function createOccurrence(event) {
+    event.preventDefault();
+    if (!isAdmin || !occurrenceTitle.trim()) return;
+    setOccurrenceSaving(true); setOccurrenceError('');
+    try {
+      const { data: created, error } = await supabase.from('occurrences').insert({
+        title: occurrenceTitle.trim(),
+        summary: occurrenceSummary.trim() || null,
+        occurred_at: occurrenceDate ? new Date(`${occurrenceDate}T12:00:00`).toISOString() : null,
+        created_by: (await supabase.auth.getUser()).data.user?.id || null,
+      }).select('id').single();
+      if (error) throw error;
+      setOccurrenceTitle(''); setOccurrenceSummary(''); setOccurrenceDate('');
+      await loadOccurrences();
+      setSelectedOccurrenceId(created.id);
+    } catch (error) { setOccurrenceError(error?.message || 'Não foi possível criar a ocorrência.'); }
+    finally { setOccurrenceSaving(false); }
+  }
+
+  async function attachMessageToOccurrence(message) {
+    if (!isAdmin || !selectedOccurrenceId) return;
+    setOccurrenceError('');
+    try {
+      const { error } = await supabase.from('occurrence_messages').insert({ occurrence_id: selectedOccurrenceId, message_id: message.id, display_order: Date.parse(message.sent_at) || 0 });
+      if (error && error.code !== '23505') throw error;
+      await loadOccurrences();
+    } catch (error) { setOccurrenceError(error?.message || 'Não foi possível vincular a mensagem.'); }
+  }
 
   async function runGlobalSearch(event) {
     event?.preventDefault();
@@ -429,6 +479,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
           <button className={activeArea === 'plantao' ? 'active' : ''} onClick={() => setActiveArea('plantao')}><Radio size={17}/><span>Plantão dos Bão</span><small>AO VIVO</small></button>
           <button className={activeArea === 'grupos' ? 'active' : ''} onClick={() => setActiveArea('grupos')}><Archive size={17}/><span>Arquivos de grupo</span><small>{number(data.stats.groups)}</small></button>
           <button className={activeArea === 'busca' ? 'active' : ''} onClick={() => setActiveArea('busca')}><Search size={17}/><span>Busca no acervo</span><small>100</small></button>
+          <button className={activeArea === 'ocorrencias' ? 'active' : ''} onClick={() => { setActiveArea('ocorrencias'); loadOccurrences(); }}><ClipboardList size={17}/><span>Ocorrências</span><small>{number(occurrences.length)}</small></button>
           <button className={activeArea === 'dossies' ? 'active' : ''} onClick={() => setActiveArea('dossies')}><Fingerprint size={17}/><span>Dossiês pessoais</span><small>{number(data.stats.dossiers)}</small></button>
           <button className={activeArea === 'galeria' ? 'active' : ''} onClick={() => setActiveArea('galeria')}><Camera size={17}/><span>Sala de evidências</span><small>04</small></button>
           <button className={activeArea === 'ranking' ? 'active' : ''} onClick={() => setActiveArea('ranking')}><ShieldAlert size={17}/><span>Procurados do mês</span><small>05</small></button>
@@ -493,6 +544,14 @@ function Dashboard({ onSignOut, email, isAdmin }) {
         </section>}
 
         {activeArea === 'plantao' && <BreakingNews />}
+        {activeArea === 'ocorrencias' && <section className="area-page page-enter occurrence-page">
+          <div className="area-masthead dossier-masthead"><div className="masthead-sticker"><ClipboardList size={21}/><span>FATOS<br/>RELACIONADOS</span></div><div className="eyebrow">SETOR 09 · CRONOLOGIA DE EVENTOS</div><h1>Livro de <em>ocorrências.</em></h1><p>Reúna mensagens de diferentes participantes e grupos em um mesmo acontecimento. Cada item continua ligado à mensagem original.</p><div className="masthead-meta"><span>{number(occurrences.length)} OCORRÊNCIAS</span><span>VÍNCULOS COM FONTES ORIGINAIS</span></div></div>
+          {isAdmin && <form className="occurrence-create-form" onSubmit={createOccurrence}><div className="eyebrow">ABRIR NOVA OCORRÊNCIA</div><label>TÍTULO DO ACONTECIMENTO<input value={occurrenceTitle} onChange={(event) => setOccurrenceTitle(event.target.value)} placeholder="Ex.: Churrasco no Rancho" required maxLength={140}/></label><label>RESUMO / CONTEXTO<textarea value={occurrenceSummary} onChange={(event) => setOccurrenceSummary(event.target.value)} placeholder="O que aconteceu? Contexto inicial, sem inventar detalhes..." rows={3}/></label><label>DATA DO ACONTECIMENTO<input type="date" value={occurrenceDate} onChange={(event) => setOccurrenceDate(event.target.value)}/></label><button type="submit" disabled={occurrenceSaving || !occurrenceTitle.trim()}>{occurrenceSaving ? <LoaderCircle className="spin" size={15}/> : <ClipboardList size={15}/>} CRIAR OCORRÊNCIA</button><small>Depois de criar, vá à Busca no acervo, selecione esta ocorrência e vincule as mensagens que documentam o evento.</small></form>}
+          {occurrenceError && <div className="data-alert" role="alert"><strong>Operação não concluída.</strong><span>{occurrenceError}</span></div>}
+          <div className="section-heading"><div><div className="eyebrow">REGISTROS AGRUPADOS</div><h2>Casos documentados</h2></div><button className="search-button" type="button" onClick={loadOccurrences} disabled={occurrencesLoading}>{occurrencesLoading ? <LoaderCircle className="spin" size={15}/> : <RefreshCw size={15}/>} ATUALIZAR</button></div>
+          {occurrencesLoading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> CONSULTANDO OCORRÊNCIAS...</div> : occurrences.length ? <div className="occurrence-list">{occurrences.map((item,index) => <article className="occurrence-card" key={item.id}><div className="occurrence-card-top"><span>OCORRÊNCIA {String(index+1).padStart(3,'0')}</span><time>{item.occurred_at ? new Date(item.occurred_at).toLocaleDateString('pt-BR') : 'DATA NÃO DEFINIDA'}</time></div><h3>{item.title}</h3>{item.summary && <p>{item.summary}</p>}<div className="occurrence-card-meta"><span>{number(item.occurrence_messages?.length || 0)} FONTES VINCULADAS</span><span>{new Set((item.occurrence_messages || []).map((link) => link.messages?.member_id).filter(Boolean)).size || new Set((item.occurrence_messages || []).map((link) => link.messages?.sender_name_original).filter(Boolean)).size} PARTICIPANTES</span></div>{item.occurrence_messages?.length ? <div className="occurrence-evidence-list">{[...item.occurrence_messages].sort((a,b) => new Date(a.messages?.sent_at) - new Date(b.messages?.sent_at)).map((link) => <div className="occurrence-evidence" key={link.id}><time>{link.messages?.sent_at ? new Date(link.messages.sent_at).toLocaleString('pt-BR') : 'Data indisponível'}</time><strong>{link.messages?.members?.display_name || link.messages?.sender_name_original || 'Autor não identificado'}</strong><p>{link.messages?.body || '[Mensagem sem texto]'}</p><small>{link.messages?.chat_groups?.name || 'Grupo não identificado'}</small></div>)}</div> : <div className="occurrence-empty">Nenhuma mensagem vinculada ainda. Use a Busca no acervo para reunir as fontes deste acontecimento.</div>}</article>)}</div> : <div className="global-search-empty"><ClipboardList size={26}/><strong>Nenhuma ocorrência cadastrada.</strong><span>Crie a primeira ficha e comece a reunir as mensagens que contam a história do acontecimento.</span></div>}
+        </section>}
+
         {activeArea === 'busca' && <section className="area-page page-enter global-search-page">
           <div className="area-masthead dossier-masthead"><div className="masthead-sticker"><Search size={21}/><span>ÍNDICE<br/>GERAL</span></div><div className="eyebrow">SETOR 08 · PESQUISA DOCUMENTAL</div><h1>Procure nos <em>registros.</em></h1><p>Pesquise e cruze palavras, participantes, grupos, tipos de mensagem e períodos nas conversas originais.</p><div className="masthead-meta"><span>{number(data.stats.messages)} MENSAGENS INDEXADAS</span><span>ATÉ 100 RESULTADOS POR BUSCA</span></div></div>
           <form className="global-search-form" onSubmit={runGlobalSearch}>
@@ -507,11 +566,12 @@ function Dashboard({ onSignOut, email, isAdmin }) {
               <button type="button" className="global-filter-reset" onClick={() => setGlobalFilters({group:'all',member:'all',type:'all',from:'',to:''})}>LIMPAR FILTROS</button>
             </div>
             <small>Busca textual indexada em português. Filtros combináveis por grupo, participante, tipo e período. Até 100 resultados.</small>
+            {isAdmin && <label className="occurrence-link-picker">VINCULAR RESULTADOS À OCORRÊNCIA<select value={selectedOccurrenceId} onChange={(event) => setSelectedOccurrenceId(event.target.value)}><option value="">Selecione uma ocorrência (opcional)</option>{occurrences.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
           </form>
           {globalSearchError && <div className="data-alert" role="alert"><strong>Pesquisa não concluída.</strong><span>{globalSearchError}</span></div>}
           {globalSearchLoading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> VARRINDO OS REGISTROS...</div> : globalSearchDone ? <><div className="section-heading"><div><div className="eyebrow">RESULTADO DA CONSULTA</div><h2>{number(globalResults.length)} ocorrências encontradas</h2></div><span className="coming">LIMITE · 100</span></div>{globalResults.length ? <div className="global-search-results">{globalResults.map((message,index) => {
             const matchingDossier = data.dossiers.find((dossier) => dossier.member_id === message.member_id);
-            return <article className="global-search-result" key={message.id}><div className="global-result-index">{String(index+1).padStart(3,'0')}</div><div className="global-result-body"><div className="global-result-meta"><strong>{message.members?.display_name || message.sender_name_original || 'Autor não identificado'}</strong><time>{message.sent_at ? new Date(message.sent_at).toLocaleString('pt-BR') : 'Data não informada'}</time></div><p>{message.body || '[Mensagem sem texto]'}</p><div className="global-result-foot"><span>{message.chat_groups?.name || 'Grupo não identificado'}</span><span>{(message.message_type || 'outro').toUpperCase()}</span>{matchingDossier && <button type="button" onClick={() => { setActiveArea('dossies'); openDossier(matchingDossier); }}>ABRIR DOSSIÊ <ChevronRight size={13}/></button>}</div></div></article>;
+            return <article className="global-search-result" key={message.id}><div className="global-result-index">{String(index+1).padStart(3,'0')}</div><div className="global-result-body"><div className="global-result-meta"><strong>{message.members?.display_name || message.sender_name_original || 'Autor não identificado'}</strong><time>{message.sent_at ? new Date(message.sent_at).toLocaleString('pt-BR') : 'Data não informada'}</time></div><p>{message.body || '[Mensagem sem texto]'}</p><div className="global-result-foot"><span>{message.chat_groups?.name || 'Grupo não identificado'}</span><span>{(message.message_type || 'outro').toUpperCase()}</span>{isAdmin && selectedOccurrenceId && <button type="button" onClick={() => attachMessageToOccurrence(message)}>VINCULAR À OCORRÊNCIA</button>}{matchingDossier && <button type="button" onClick={() => { setActiveArea('dossies'); openDossier(matchingDossier); }}>ABRIR DOSSIÊ <ChevronRight size={13}/></button>}</div></div></article>;
           })}</div> : <div className="empty-state">Nenhuma mensagem contém esse termo. Tente outra palavra ou trecho.</div>}</> : <div className="global-search-empty"><Search size={26}/><strong>O arquivo inteiro está à disposição.</strong><span>Digite um termo acima para localizar mensagens em todos os grupos.</span></div>}
         </section>}
 
