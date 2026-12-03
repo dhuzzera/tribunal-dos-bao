@@ -12,7 +12,7 @@ const base=s=>(s||'').split('/').pop()||s;
 const ext=s=>base(s).split('.').pop()?.toLowerCase()||'';
 const bytesOf=chunks=>{const out=new Uint8Array(chunks.reduce((n,c)=>n+c.length,0));let p=0;for(const c of chunks){out.set(c,p);p+=c.length;}return out;};
 const blobOf=(chunks,type)=>new Blob(chunks,{type});
-const groupName=path=>{const parts=path.split('/').filter(Boolean);return parts.length>1?parts[0]:base(path).replace(/_chat\.txt$/i,'').replace(/\.txt$/i,'');};
+const groupName=path=>{const parts=path.split('/').filter(Boolean);return parts.length>1?parts[parts.length-2]:base(path).replace(/_chat\.txt$/i,'').replace(/\.txt$/i,'');};
 const digestText=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 function parseChat(text){
  const patterns=[/(?:^|\r?\n)[\u200e\u200f\u202a-\u202e]*\[(\d{2}\/\d{2}\/\d{4}),\s*(\d{2}:\d{2}(?::\d{2})?)\]\s*([^:\r\n]+):\s*/g,/(?:^|\r?\n)[\u200e\u200f\u202a-\u202e]*(\d{2}\/\d{2}\/\d{4}),\s*(\d{2}:\d{2}(?::\d{2})?)\s*-\s*([^:\r\n]+):\s*/g];
@@ -78,7 +78,7 @@ export default function ArchiveImporter({onImported}){
    await walkZip(file,async(path,chunks,size)=>{
     if(/_chat\.txt$/i.test(path))return;const kind=typeOf(path);if(!kind)return;if(size>MEDIA_LIMIT){report.failed.push(`${path}: maior que 250 MB`);return;}
     const parent=path.split('/').slice(0,-1).join('/'),match=attachmentMap.get(`${parent}|${clean(base(path))}`)||null;
-    const group=match?.chat.group||(chats.length===1?chats[0].group:null),sender=match?.message.sender||null,senderId=sender?memberMap.get(clean(sender))||null:null;
+    const fileMatches=[...attachmentMap.entries()].filter(([key])=>key.endsWith('|'+clean(base(path))));\n    const resolved=match||(fileMatches.length===1?fileMatches[0][1]:null);\n    const group=resolved?.chat.group||(chats.length===1?chats[0].group:null),sender=resolved?.message.sender||null,senderId=sender?memberMap.get(clean(sender))||null:null;
     if(!group)report.unmatched++;
     const mime=MIME[ext(path)]||'application/octet-stream',original=blobOf(chunks,mime),hash=await sha256File(original);
     const {data:dupe,error:de}=await supabase.from('gallery_assets').select('id').eq('content_sha256',hash).limit(1);if(de)throw de;if(dupe?.length){report.duplicates++;return;}
