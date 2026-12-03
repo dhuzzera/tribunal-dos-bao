@@ -254,6 +254,30 @@ function Dashboard({ onSignOut, email, isAdmin }) {
   const [dossierSearch, setDossierSearch] = React.useState('');
   const [profileTab, setProfileTab] = React.useState('evidencias');
   const [timelineFilters, setTimelineFilters] = React.useState({ group: 'all', type: 'all', from: '', to: '' });
+  const [globalSearch, setGlobalSearch] = React.useState('');
+  const [globalResults, setGlobalResults] = React.useState([]);
+  const [globalSearchLoading, setGlobalSearchLoading] = React.useState(false);
+  const [globalSearchError, setGlobalSearchError] = React.useState('');
+  const [globalSearchDone, setGlobalSearchDone] = React.useState(false);
+  async function runGlobalSearch(event) {
+    event?.preventDefault();
+    const term = globalSearch.trim();
+    if (term.length < 2) { setGlobalSearchError('Digite pelo menos 2 caracteres para pesquisar.'); setGlobalResults([]); setGlobalSearchDone(false); return; }
+    setGlobalSearchLoading(true); setGlobalSearchError(''); setGlobalSearchDone(false);
+    try {
+      const escaped = term.replace(/[\\%_]/g, '\\  const [timelineFilters, setTimelineFilters] = React.useState({ group: 'all', type: 'all', from: '', to: '' });');
+      const { data: results, error } = await supabase.from('messages')
+        .select('id,body,sender_name_original,sent_at,message_type,member_id,chat_groups(name),members(display_name)')
+        .ilike('body', `%${escaped}%`)
+        .order('sent_at', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      setGlobalResults(results || []);
+      setGlobalSearchDone(true);
+    } catch (error) { setGlobalSearchError(error?.message || 'Não foi possível pesquisar o acervo.'); setGlobalResults([]); }
+    finally { setGlobalSearchLoading(false); }
+  }
+
   const timelineGroups = [...new Set(profileData.evidence.map((item) => item.messages?.chat_groups?.name).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'pt-BR'));
   const filteredTimeline = profileData.evidence.filter((item) => {
     const message = item.messages || {};
@@ -390,6 +414,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
           <button className={activeArea === 'inicio' ? 'active' : ''} onClick={() => setActiveArea('inicio')}><LayoutDashboard size={17}/><span>Sala de operações</span><small>01</small></button>
           <button className={activeArea === 'plantao' ? 'active' : ''} onClick={() => setActiveArea('plantao')}><Radio size={17}/><span>Plantão dos Bão</span><small>AO VIVO</small></button>
           <button className={activeArea === 'grupos' ? 'active' : ''} onClick={() => setActiveArea('grupos')}><Archive size={17}/><span>Arquivos de grupo</span><small>{number(data.stats.groups)}</small></button>
+          <button className={activeArea === 'busca' ? 'active' : ''} onClick={() => setActiveArea('busca')}><Search size={17}/><span>Busca no acervo</span><small>100</small></button>
           <button className={activeArea === 'dossies' ? 'active' : ''} onClick={() => setActiveArea('dossies')}><Fingerprint size={17}/><span>Dossiês pessoais</span><small>{number(data.stats.dossiers)}</small></button>
           <button className={activeArea === 'galeria' ? 'active' : ''} onClick={() => setActiveArea('galeria')}><Camera size={17}/><span>Sala de evidências</span><small>04</small></button>
           <button className={activeArea === 'ranking' ? 'active' : ''} onClick={() => setActiveArea('ranking')}><ShieldAlert size={17}/><span>Procurados do mês</span><small>05</small></button>
@@ -403,7 +428,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
 
       <main id="inicio" className="main-content">
         <header className="topbar">
-          <div className="topbar-context"><span className="topbar-overline">SEDE · ARQUIVO CENTRAL</span><div className="breadcrumb"><span>TRIBUNAL</span><i>/</i>{({inicio:'SALA DE OPERAÇÕES',plantao:'PLANTÃO DOS BÃO',grupos:'ARQUIVOS DE GRUPO',dossies:'DOSSIÊS PESSOAIS',galeria:'SALA DE EVIDÊNCIAS',ranking:'PROCURADOS DO MÊS',importacao:'ENTRADA DE PROVAS',regras:'PROTOCOLO INTERNO'})[activeArea]}</div></div>
+          <div className="topbar-context"><span className="topbar-overline">SEDE · ARQUIVO CENTRAL</span><div className="breadcrumb"><span>TRIBUNAL</span><i>/</i>{({inicio:'SALA DE OPERAÇÕES',plantao:'PLANTÃO DOS BÃO',grupos:'ARQUIVOS DE GRUPO',dossies:'DOSSIÊS PESSOAIS',galeria:'SALA DE EVIDÊNCIAS',ranking:'PROCURADOS DO MÊS',importacao:'ENTRADA DE PROVAS',regras:'PROTOCOLO INTERNO',busca:'BUSCA NO ACERVO'})[activeArea]}</div></div>
           <div className="topbar-right"><span className="secure-status"><i/>{dataError ? 'SINAL INTERROMPIDO' : loading ? 'SINCRONIZANDO' : 'CANAL SEGURO'}</span><span className="session-chip"><span className="session-avatar">{(email || '?').slice(0,1).toUpperCase()}</span><span><b>{isAdmin ? 'ADMINISTRADOR' : 'CONSULTA'}</b><small>{email}</small></span></span><button className="signout-button" type="button" onClick={onSignOut} aria-label="Sair da sessão"><LogOut size={16}/><span>SAIR</span></button></div>
         </header>
 
@@ -454,6 +479,19 @@ function Dashboard({ onSignOut, email, isAdmin }) {
         </section>}
 
         {activeArea === 'plantao' && <BreakingNews />}
+        {activeArea === 'busca' && <section className="area-page page-enter global-search-page">
+          <div className="area-masthead dossier-masthead"><div className="masthead-sticker"><Search size={21}/><span>ÍNDICE<br/>GERAL</span></div><div className="eyebrow">SETOR 08 · PESQUISA DOCUMENTAL</div><h1>Procure nos <em>registros.</em></h1><p>Pesquise palavras e frases nas mensagens originais de todos os grupos importados. Os resultados são registros do acervo, não interpretações editoriais.</p><div className="masthead-meta"><span>{number(data.stats.messages)} MENSAGENS INDEXADAS</span><span>ATÉ 100 RESULTADOS POR BUSCA</span></div></div>
+          <form className="global-search-form" onSubmit={runGlobalSearch}>
+            <label htmlFor="global-archive-search">TERMO OU TRECHO DA CONVERSA</label>
+            <div className="global-search-control"><Search size={19}/><input id="global-archive-search" value={globalSearch} onChange={(event) => setGlobalSearch(event.target.value)} placeholder="Ex.: churrasco, Kwid, ranking, tô chegando..." autoComplete="off"/><button type="submit" disabled={globalSearchLoading}>{globalSearchLoading ? <LoaderCircle className="spin" size={17}/> : <Search size={17}/>} PESQUISAR</button></div>
+            <small>Busca textual no conteúdo das mensagens. Mínimo de 2 caracteres; resultados mais recentes primeiro.</small>
+          </form>
+          {globalSearchError && <div className="data-alert" role="alert"><strong>Pesquisa não concluída.</strong><span>{globalSearchError}</span></div>}
+          {globalSearchLoading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> VARRINDO OS REGISTROS...</div> : globalSearchDone ? <><div className="section-heading"><div><div className="eyebrow">RESULTADO DA CONSULTA</div><h2>{number(globalResults.length)} ocorrências encontradas</h2></div><span className="coming">LIMITE · 100</span></div>{globalResults.length ? <div className="global-search-results">{globalResults.map((message,index) => {
+            const matchingDossier = data.dossiers.find((dossier) => dossier.member_id === message.member_id);
+            return <article className="global-search-result" key={message.id}><div className="global-result-index">{String(index+1).padStart(3,'0')}</div><div className="global-result-body"><div className="global-result-meta"><strong>{message.members?.display_name || message.sender_name_original || 'Autor não identificado'}</strong><time>{message.sent_at ? new Date(message.sent_at).toLocaleString('pt-BR') : 'Data não informada'}</time></div><p>{message.body || '[Mensagem sem texto]'}</p><div className="global-result-foot"><span>{message.chat_groups?.name || 'Grupo não identificado'}</span><span>{(message.message_type || 'outro').toUpperCase()}</span>{matchingDossier && <button type="button" onClick={() => { setActiveArea('dossies'); openDossier(matchingDossier); }}>ABRIR DOSSIÊ <ChevronRight size={13}/></button>}</div></div></article>;
+          })}</div> : <div className="empty-state">Nenhuma mensagem contém esse termo. Tente outra palavra ou trecho.</div>}</> : <div className="global-search-empty"><Search size={26}/><strong>O arquivo inteiro está à disposição.</strong><span>Digite um termo acima para localizar mensagens em todos os grupos.</span></div>}
+        </section>}
 
         {activeArea === 'grupos' && <section id="arquivos" className="area-page page-enter">
           <div className="area-masthead dossier-masthead group-masthead"><div className="masthead-sticker"><Archive size={20}/><span>ORIGINAIS<br/>PRESERVADOS</span></div><div className="eyebrow">SETOR 01 · REGISTROS DE ORIGEM</div><h1>Arquivos <em>de grupo</em></h1><p>Fontes originais que deram origem ao arquivo central. Cada conversa permanece vinculada ao seu grupo de origem.</p><div className="masthead-meta"><span>{number(data.stats.groups)} GRUPOS NO ACERVO</span><span>{number(data.stats.messages)} MENSAGENS REGISTRADAS</span></div></div>
