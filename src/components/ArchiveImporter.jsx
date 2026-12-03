@@ -40,21 +40,19 @@ function tusUpload(blob,path,type,token,onProgress){
  return new Promise((resolve,reject)=>{const up=new tus.Upload(blob,{endpoint:`https://${project}.storage.supabase.co/storage/v1/upload/resumable`,retryDelays:[0,3000,5000,10000,20000],headers:{authorization:`Bearer ${token}`,'x-upsert':'false'},uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,metadata:{bucketName:BUCKET,objectName:path,contentType:type,cacheControl:'3600'},onError:reject,onProgress:(a,b)=>onProgress(b?a/b:0),onSuccess:resolve});up.findPreviousUploads().then(p=>{if(p.length)up.resumeFromPreviousUpload(p[0]);up.start();}).catch(reject);});
 }
 export default function ArchiveImporter({onImported}){
- const [file,setFile]=React.useState(null),[preview,setPreview]=React.useState(null),[confirmed,setConfirmed]=React.useState(false),[busy,setBusy]=React.useState(false),[progress,setProgress]=React.useState({percent:0,label:''}),[error,setError]=React.useState(''),[result,setResult]=React.useState(null);
- async function inspect(selected){
-  setFile(selected);setPreview(null);setConfirmed(false);setError('');setResult(null);if(!selected)return;
-  if(selected.size>ZIP_LIMIT){setError('O ZIP ultrapassa 2,5 GB. Divida o arquivo em partes.');return;}
-  try{const chats=[];await walkZip(selected,(path,chunks)=>{if(/\.txt$/i.test(path)){const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});}});
-   if(!chats.length||chats.some(c=>!c.messages.length))throw new Error('Não encontrei conversas válidas. Use uma pasta por grupo contendo _chat.txt e suas mídias.');
-   if(chats.length>1&&chats.some(c=>!c.path.includes('/')))throw new Error('Com vários grupos, cada _chat.txt precisa estar dentro de uma pasta com o nome do grupo.');
-   setPreview({groups:chats.map(c=>({name:c.name,count:c.messages.length,people:new Set(c.messages.map(m=>m.sender)).size})),messages:chats.reduce((n,c)=>n+c.messages.length,0)});
-  }catch(e){setError(e.message||'Falha ao analisar ZIP.');}
+ const [files,setFiles]=React.useState([]),[preview,setPreview]=React.useState(null),[confirmed,setConfirmed]=React.useState(false),[busy,setBusy]=React.useState(false),[progress,setProgress]=React.useState({percent:0,label:''}),[error,setError]=React.useState(''),[result,setResult]=React.useState(null);
+ async function inspect(selection){
+  const selected=Array.from(selection||[]);setFiles(selected);setPreview(null);setConfirmed(false);setError('');setResult(null);if(!selected.length)return;
+  try{const archives=[];for(let index=0;index<selected.length;index++){const zip=selected[index];if(zip.size>ZIP_LIMIT)throw new Error(`${zip.name}: ultrapassa 2,5 GB.`);const chats=[];await walkZip(zip,(path,chunks)=>{if(/\\.txt$/i.test(path)){const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});}});if(!chats.length)throw new Error(`Não encontrei conversa válida em ${zip.name}.`);if(chats.length>1&&chats.some(c=>!c.path.includes('/')))throw new Error(`${zip.name}: com vários grupos, cada conversa precisa estar dentro de uma pasta com o nome do grupo.`);archives.push({file:zip,groups:chats.map(c=>({name:c.name,count:c.messages.length,people:new Set(c.messages.map(m=>m.sender)).size})),messages:chats.reduce((n,c)=>n+c.messages.length,0)});}
+   const allGroups=archives.flatMap(a=>a.groups);setPreview({archives,groups:allGroups,messages:archives.reduce((n,a)=>n+a.messages,0)});
+  }catch(e){setFiles([]);setError(e.message||'Falha ao analisar ZIP.');}
  }
  async function run(){
-  if(!file||!preview||!confirmed||busy)return;setBusy(true);setError('');setResult(null);
+  if(!files.length||!preview||!confirmed||busy)return;setBusy(true);setError('');setResult(null);
   const report={groups:0,messages:0,media:0,duplicates:0,unmatched:0,failed:[]};
   try{
-   const chats=[];setProgress({percent:1,label:'Lendo conversas em fluxo…'});
+   for(let archiveIndex=0;archiveIndex<files.length;archiveIndex++){const file=files[archiveIndex];try{
+   const chats=[];setProgress({percent:Math.round(archiveIndex/files.length*100),label:`Lendo ${file.name} (${archiveIndex+1}/${files.length})…`});
    await walkZip(file,(path,chunks)=>{if(/\.txt$/i.test(path)){const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});}});
    const {data:auth,error:authErr}=await supabase.auth.getSession();if(authErr||!auth.session?.access_token)throw new Error('Sessão expirada. Entre novamente.');
    const [{data:members,error:me},{data:aliases,error:ae},{data:groups,error:ge}]=await Promise.all([supabase.from('members').select('id,display_name'),supabase.from('member_aliases').select('member_id,alias'),supabase.from('chat_groups').select('id,name')]);
@@ -94,17 +92,19 @@ export default function ArchiveImporter({onImported}){
      if(e)throw e;report.media++;
     }catch(e){await supabase.storage.from(BUCKET).remove([storagePath,...(thumbPath?[thumbPath]:[])]);report.failed.push(`${path}: ${e.message||'erro de upload'}`);}
    });
-   setResult(report);if(report.messages||report.media)onImported?.();setProgress({percent:100,label:'Importação concluída'});
+   }catch(archiveError){report.failed.push(`${file.name}: ${archiveError.message||'falha ao importar ZIP'}`);}
+   }
+   setResult(report);if(report.messages||report.media)onImported?.();setProgress({percent:100,label:'Fila de importação concluída'});
   }catch(e){setError(e.message||'Erro durante importação.');}
   finally{setBusy(false);}
  }
  return <section className="gallery-batch-import">
   <div className="gallery-upload-head"><Archive size={22}/><div><strong>Importação geral — WhatsApp</strong><small>Vários grupos em um ZIP · leitura em fluxo · publicação automática</small></div></div>
-  <p>Prepare um ZIP com uma pasta por grupo. Dentro de cada pasta: o arquivo <code>_chat.txt</code> e todas as mídias exportadas daquela conversa. Limite de 2,5 GB para o ZIP e 250 MB por mídia. O ZIP não é carregado inteiro na memória do iPhone.</p>
-  <input type="file" accept=".zip,application/zip" disabled={busy} onChange={e=>inspect(e.target.files?.[0]||null)}/>
-  {file&&<small className="gallery-batch-file">{file.name} · {formatBytes(file.size)}</small>}
-  {preview&&<div className="gallery-batch-result"><strong><CheckCircle2 size={17}/> Pacote analisado</strong><span>{preview.groups.length} grupos · {preview.messages.toLocaleString('pt-BR')} mensagens</span>{preview.groups.map(g=><small key={g.name}>{g.name}: {g.count.toLocaleString('pt-BR')} mensagens · {g.people} remetentes</small>)}</div>}
-  <label className="gallery-import-confirm"><input type="checkbox" checked={confirmed} disabled={!preview||busy} onChange={e=>setConfirmed(e.target.checked)}/> Confirmei que cada pasta contém a conversa e as mídias correspondentes.</label>
+  <p>Selecione um ou vários ZIPs de uma vez. A fila importa um arquivo por vez, em sequência. Cada ZIP pode ter até 2,5 GB e cada mídia até 250 MB. O arquivo inteiro não é carregado de uma vez na memória do iPhone.</p>
+  <input type="file" accept=".zip,application/zip" multiple disabled={busy} onChange={e=>inspect(e.target.files)}/>
+  {files.length>0&&<div className="gallery-batch-file">{files.map(f=><small key={`${f.name}-${f.size}-${f.lastModified}`}>{f.name} · {formatBytes(f.size)}</small>)}</div>}
+  {preview&&<div className="gallery-batch-result"><strong><CheckCircle2 size={17}/> Pacote analisado</strong><span>{files.length} ZIPs na fila · {preview.groups.length} grupos · {preview.messages.toLocaleString('pt-BR')} mensagens</span>{preview.groups.map(g=><small key={g.name}>{g.name}: {g.count.toLocaleString('pt-BR')} mensagens · {g.people} remetentes</small>)}</div>}
+  <label className="gallery-import-confirm"><input type="checkbox" checked={confirmed} disabled={!preview||busy} onChange={e=>setConfirmed(e.target.checked)}/> Conferi os ZIPs e confirmo a importação sequencial de toda a fila.</label>
   <button className="import-submit" type="button" disabled={!preview||!confirmed||busy} onClick={run}>{busy?<LoaderCircle className="spin" size={15}/>:<UploadCloud size={15}/>} {busy?'IMPORTANDO…':'IMPORTAR TODOS OS GRUPOS'}</button>
   {busy&&<div className="gallery-batch-progress"><div><strong>{progress.percent}%</strong><span>{progress.label}</span></div><progress max="100" value={progress.percent}/></div>}
   {error&&<p className="import-error"><AlertTriangle size={16}/>{error}</p>}
