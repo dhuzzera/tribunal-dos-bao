@@ -3,7 +3,7 @@ import heic2any from 'heic2any';
 import { supabase } from '../lib/supabase';
 import { optimizePhoto, createVideoThumbnail, sha256File, formatBytes } from '../lib/media-optimizer';
 import ArchiveImporter from './ArchiveImporter';
-import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, Tags, CheckSquare, Square, Users, Save } from 'lucide-react';
+import { Images, Upload, LoaderCircle, CheckCircle2, XCircle, ImagePlus, Film, Tags, CheckSquare, Square, Users, Save, MessageSquare } from 'lucide-react';
 
 const BUCKET = 'tribunal-gallery';
 const MAX_UPLOAD = 250 * 1024 * 1024;
