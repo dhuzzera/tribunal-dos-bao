@@ -26,10 +26,10 @@ function typeOf(name,body=''){
  if(['mp3','m4a','aac','ogg','opus','wav','amr','3ga'].includes(e))return 'audio';return null;
 }
 function attachment(body){return body.match(/<attached:\s*([^>]+)>/i)?.[1]?.trim()||body.match(/([^\s"'<>]+\.(?:jpe?g|png|webp|gif|heic|heif|mp4|mov|3gp|mp3|m4a|aac|ogg|opus|wav|amr|3ga))/i)?.[1]||null;}
-async function walkZip(file,visit){
+async function walkZip(file,visit,include=()=>true){
  if(!file.stream)throw new Error('Seu navegador não oferece leitura em fluxo. Atualize o Safari ou use Chrome.');
  let pending=Promise.resolve(),failed=null;
- const unzip=new Unzip(entry=>{if(entry.name.endsWith('/'))return;const parts=[];let size=0;entry.ondata=(err,data,final)=>{if(err){failed=err;return;}if(data?.length){parts.push(data);size+=data.length;}if(final)pending=pending.then(()=>visit(entry.name,parts,size)).catch(e=>{failed=e;});};entry.start();});
+ const unzip=new Unzip(entry=>{if(entry.name.endsWith('/'))return;const parts=[];let size=0;const collect=include(entry.name);entry.ondata=(err,data,final)=>{if(err){failed=err;return;}if(data?.length){if(collect)parts.push(data);size+=data.length;}if(final&&collect)pending=pending.then(()=>visit(entry.name,parts,size)).catch(e=>{failed=e;});};entry.start();});
  unzip.register(UnzipInflate);
  const reader=file.stream().getReader();
  while(true){const {value,done}=await reader.read();if(done)break;unzip.push(value,false);if(failed)throw failed;}
@@ -43,7 +43,7 @@ export default function ArchiveImporter({onImported}){
  const [files,setFiles]=React.useState([]),[preview,setPreview]=React.useState(null),[busy,setBusy]=React.useState(false),[progress,setProgress]=React.useState({percent:0,label:''}),[error,setError]=React.useState(''),[result,setResult]=React.useState(null);
  async function inspect(selection){
   const selected=Array.from(selection||[]);setFiles(selected);setPreview(null);setError('');setResult(null);if(!selected.length)return;
-  try{const archives=[];for(let index=0;index<selected.length;index++){const zip=selected[index];if(zip.size>ZIP_LIMIT)throw new Error(`${zip.name}: ultrapassa 2,5 GB.`);const chats=[];await walkZip(zip,(path,chunks)=>{if(/\.txt$/i.test(path)){const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});}});if(!chats.length)throw new Error(`Não encontrei conversa válida em ${zip.name}.`);if(chats.length>1&&chats.some(c=>!c.path.includes('/')))throw new Error(`${zip.name}: com vários grupos, cada conversa precisa estar dentro de uma pasta com o nome do grupo.`);archives.push({file:zip,groups:chats.map(c=>({name:c.name,count:c.messages.length,people:new Set(c.messages.map(m=>m.sender)).size})),messages:chats.reduce((n,c)=>n+c.messages.length,0)});}
+  try{const archives=[];for(let index=0;index<selected.length;index++){const zip=selected[index];if(zip.size>ZIP_LIMIT)throw new Error(`${zip.name}: ultrapassa 2,5 GB.`);const chats=[];setProgress({percent:Math.round(index/selected.length*100),label:`Analisando ${zip.name} (${index+1}/${selected.length})…`});await walkZip(zip,(path,chunks)=>{const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});},path=>/\.txt$/i.test(path));if(!chats.length)throw new Error(`Não encontrei conversa válida em ${zip.name}.`);if(chats.length>1&&chats.some(c=>!c.path.includes('/')))throw new Error(`${zip.name}: com vários grupos, cada conversa precisa estar dentro de uma pasta com o nome do grupo.`);archives.push({file:zip,groups:chats.map(c=>({name:c.name,count:c.messages.length,people:new Set(c.messages.map(m=>m.sender)).size})),messages:chats.reduce((n,c)=>n+c.messages.length,0)});}
    const allGroups=archives.flatMap(a=>a.groups);setPreview({archives,groups:allGroups,messages:archives.reduce((n,a)=>n+a.messages,0)});
   }catch(e){setFiles([]);setError(e.message||'Falha ao analisar ZIP.');}
  }
@@ -53,7 +53,7 @@ export default function ArchiveImporter({onImported}){
   try{
    for(let archiveIndex=0;archiveIndex<files.length;archiveIndex++){const file=files[archiveIndex];try{
    const chats=[];setProgress({percent:Math.round(archiveIndex/files.length*100),label:`Lendo ${file.name} (${archiveIndex+1}/${files.length})…`});
-   await walkZip(file,(path,chunks)=>{if(/\.txt$/i.test(path)){const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});}});
+   await walkZip(file,(path,chunks)=>{const messages=parseChat(new TextDecoder().decode(bytesOf(chunks)));if(messages.length)chats.push({path,name:groupName(path),messages});},path=>/\.txt$/i.test(path));
    const {data:auth,error:authErr}=await supabase.auth.getSession();if(authErr||!auth.session?.access_token)throw new Error('Sessão expirada. Entre novamente.');
    const [{data:members,error:me},{data:aliases,error:ae},{data:groups,error:ge}]=await Promise.all([supabase.from('members').select('id,display_name'),supabase.from('member_aliases').select('member_id,alias'),supabase.from('chat_groups').select('id,name')]);
    if(me)throw me;if(ae)throw ae;if(ge)throw ge;
@@ -91,7 +91,7 @@ export default function ArchiveImporter({onImported}){
      const {error:e}=await supabase.from('gallery_assets').insert({id,uploaded_by:userId,sender_member_id:senderId,group_id:group?.id||null,storage_path:storagePath,thumbnail_path:thumbPath,original_filename:base(path),media_kind:kind,mime_type:optimized.contentType||mime,file_size_bytes:optimized.main.size,width:optimized.width,height:optimized.height,status:'approved',approved_at:new Date().toISOString(),approved_by:userId,content_sha256:hash,metadata:{source:'whatsapp_multi_group_zip',archive_name:file.name,archive_entry:path,original_bytes:size,sender_name:sender,group_name:group?.name||null,collection:kind==='sticker'?'stickers':'evidence',attribution:senderId?'attachment_filename':'unmatched'}});
      if(e)throw e;report.media++;
     }catch(e){await supabase.storage.from(BUCKET).remove([storagePath,...(thumbPath?[thumbPath]:[])]);report.failed.push(`${path}: ${e.message||'erro de upload'}`);}
-   });
+   },path=>!/\.txt$/i.test(path)&&!!typeOf(path));
    }catch(archiveError){report.failed.push(`${file.name}: ${archiveError.message||'falha ao importar ZIP'}`);}
    }
    setResult(report);if(report.messages||report.media)onImported?.();setProgress({percent:100,label:'Fila de importação concluída'});
@@ -102,6 +102,7 @@ export default function ArchiveImporter({onImported}){
   <div className="gallery-upload-head"><Archive size={22}/><div><strong>Importação geral — WhatsApp</strong><small>Vários grupos em um ZIP · leitura em fluxo · publicação automática</small></div></div>
   <p>Selecione um ou vários ZIPs de uma vez. A fila importa um arquivo por vez, em sequência. Cada ZIP pode ter até 2,5 GB e cada mídia até 250 MB. O arquivo inteiro não é carregado de uma vez na memória do iPhone.</p>
   <input type="file" accept=".zip,application/zip" multiple disabled={busy} onChange={e=>inspect(e.target.files)}/>
+  {progress.label&&!preview&&<div className="gallery-batch-progress"><div><strong>Analisando</strong><span>{progress.label}</span></div></div>}
   {files.length>0&&<div className="gallery-batch-file">{files.map(f=><small key={`${f.name}-${f.size}-${f.lastModified}`}>{f.name} · {formatBytes(f.size)}</small>)}</div>}
   {preview&&<div className="gallery-batch-result"><strong><CheckCircle2 size={17}/> Pacote analisado</strong><span>{files.length} ZIPs na fila · {preview.groups.length} grupos · {preview.messages.toLocaleString('pt-BR')} mensagens</span>{preview.groups.map(g=><small key={g.name}>{g.name}: {g.count.toLocaleString('pt-BR')} mensagens · {g.people} remetentes</small>)}</div>}
   <button className="import-submit" type="button" disabled={!preview||busy} onClick={run}>{busy?<LoaderCircle className="spin" size={15}/>:<UploadCloud size={15}/>} {busy?'IMPORTANDO…':'IMPORTAR TODOS OS GRUPOS'}</button>
