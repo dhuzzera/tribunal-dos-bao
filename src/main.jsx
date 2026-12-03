@@ -240,6 +240,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
   const [activeArea, setActiveArea] = React.useState('inicio');
   const [data, setData] = React.useState({
     groups: [],
+    members: [],
     dossiers: [],
     rankings: [],
     stats: { messages: 0, groups: 0, members: 0, dossiers: 0 },
@@ -306,19 +307,20 @@ function Dashboard({ onSignOut, email, isAdmin }) {
     setDataError('');
 
     try {
-      const [groupsResult, messagesResult, membersResult, dossiersCountResult, dossiersListResult, galleryPeopleResult, rankingsResult] = await Promise.all([
+      const [groupsResult, messagesResult, membersResult, membersListResult, dossiersCountResult, dossiersListResult, galleryPeopleResult, rankingsResult] = await Promise.all([
         supabase.from('chat_groups')
           .select('id,name,description,source_file_name,imported_at')
           .order('name'),
         supabase.from('messages').select('id', { count: 'exact', head: true }),
         supabase.from('members').select('id', { count: 'exact', head: true }),
+        supabase.from('members').select('id,display_name').order('display_name'),
         supabase.from('dossiers').select('id', { count: 'exact', head: true }),
         supabase.from('dossiers').select('id,member_id,title,summary,verdict,score,is_published,members(display_name,bio,avatar_url)').order('title'),
         supabase.from('gallery_asset_people').select('member_id,asset_id').eq('status','approved'),
         supabase.from('ranking_categories').select('id,name,slug,description,scoring_label,ranking_entries(position,score,note,members(display_name))').order('name'),
       ]);
 
-      const failed = [groupsResult, messagesResult, membersResult, dossiersCountResult, dossiersListResult, rankingsResult, galleryPeopleResult]
+      const failed = [groupsResult, messagesResult, membersResult, membersListResult, dossiersCountResult, dossiersListResult, rankingsResult, galleryPeopleResult]
         .find((result) => result.error);
       if (failed?.error) throw failed.error;
 
@@ -364,6 +366,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
       }
       setData({
         groups,
+        members: membersListResult.data ?? [],
         dossiers: (dossiersListResult.data ?? []).map((dossier) => ({
           ...dossier,
           coverUrl: dossierCovers.get(dossier.member_id) || dossier.members?.avatar_url || null,
@@ -497,7 +500,7 @@ function Dashboard({ onSignOut, email, isAdmin }) {
             <div className="global-search-control"><Search size={19}/><input id="global-archive-search" value={globalSearch} onChange={(event) => setGlobalSearch(event.target.value)} placeholder="Ex.: churrasco, Kwid, ranking, tô chegando..." autoComplete="off"/><button type="submit" disabled={globalSearchLoading}>{globalSearchLoading ? <LoaderCircle className="spin" size={17}/> : <Search size={17}/>} PESQUISAR</button></div>
             <div className="global-search-filters">
               <label>GRUPO<select value={globalFilters.group} onChange={(event) => setGlobalFilters((current) => ({...current,group:event.target.value}))}><option value="all">Todos os grupos</option>{data.groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select></label>
-              <label>PARTICIPANTE<select value={globalFilters.member} onChange={(event) => setGlobalFilters((current) => ({...current,member:event.target.value}))}><option value="all">Todos os participantes</option>{data.dossiers.map((dossier) => <option key={dossier.member_id} value={dossier.member_id}>{dossier.members?.display_name || dossier.title.replace('Dossiê — ','')}</option>)}</select></label>
+              <label>PARTICIPANTE<select value={globalFilters.member} onChange={(event) => setGlobalFilters((current) => ({...current,member:event.target.value}))}><option value="all">Todos os participantes</option>{data.members.map((member) => <option key={member.id} value={member.id}>{member.display_name || 'Participante sem nome'}</option>)}</select></label>
               <label>TIPO<select value={globalFilters.type} onChange={(event) => setGlobalFilters((current) => ({...current,type:event.target.value}))}><option value="all">Todos os tipos</option><option value="text">Texto</option><option value="image">Imagem</option><option value="video">Vídeo</option><option value="audio">Áudio</option><option value="document">Documento</option><option value="sticker">Figurinha</option><option value="other">Outros</option><option value="system">Sistema</option></select></label>
               <label>DE<input type="date" value={globalFilters.from} max={globalFilters.to || undefined} onChange={(event) => setGlobalFilters((current) => ({...current,from:event.target.value}))}/></label>
               <label>ATÉ<input type="date" value={globalFilters.to} min={globalFilters.from || undefined} onChange={(event) => setGlobalFilters((current) => ({...current,to:event.target.value}))}/></label>
