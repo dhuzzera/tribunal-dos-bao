@@ -61,6 +61,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
   const [members, setMembers] = React.useState([]);
   const [groups, setGroups] = React.useState([]);
   const [filter, setFilter] = React.useState('approved');
+  const [collection, setCollection] = React.useState('evidence');
   const [groupId, setGroupId] = React.useState('');
   const [files, setFiles] = React.useState([]);
   const [caption, setCaption] = React.useState('');
@@ -85,7 +86,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
     try {
       const [assetResult, memberResult, groupResult, tagResult] = await Promise.all([
         supabase.from('gallery_assets')
-          .select('id,group_id,storage_path,thumbnail_path,original_filename,media_kind,mime_type,file_size_bytes,width,height,caption,taken_at,status,created_at,content_sha256')
+          .select('id,group_id,sender_member_id,storage_path,thumbnail_path,original_filename,media_kind,mime_type,file_size_bytes,width,height,caption,taken_at,status,created_at,content_sha256,metadata')
           .eq('status', isAdmin && filter === 'pending' ? 'pending' : 'approved')
           .order('created_at', { ascending: false }).limit(250),
         supabase.from('members').select('id,display_name').order('display_name'),
@@ -96,7 +97,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
       if (memberResult.error) throw memberResult.error;
       if (groupResult.error) throw groupResult.error;
       if (tagResult.error) throw tagResult.error;
-      let rows = assetResult.data || [];
+      let rows = (assetResult.data || []).filter((row) => collection === 'stickers' ? row.media_kind === 'sticker' : row.media_kind !== 'sticker');
       if (memberId) {
         const links = (tagResult.data || []).filter((link) => link.member_id === memberId && link.status === 'approved');
         const ids = new Set(links.map((link) => link.asset_id));
@@ -123,7 +124,7 @@ export default function Gallery({ isAdmin, memberId = null }) {
     finally { setLoading(false); }
   }
 
-  React.useEffect(() => { load(); }, [filter, memberId, isAdmin]);
+  React.useEffect(() => { load(); }, [filter, collection, memberId, isAdmin]);
 
   async function uploadFiles() {
     if (!files.length) return;
@@ -240,17 +241,20 @@ export default function Gallery({ isAdmin, memberId = null }) {
 
   const allVisibleSelected = assets.length > 0 && assets.every((asset) => selectedAssets.includes(asset.id));
 
+  const memberNameById = new Map(members.map((member) => [member.id, member.display_name]));
+
   return <section className="gallery-area">
     <div className="area-masthead evidence-masthead">
       <div className="masthead-sticker"><Images size={19}/><span>PROVAS<br/>INDEXADAS</span></div>
       <div className="eyebrow">SETOR 04 · ARQUIVO DE EVIDÊNCIAS</div>
-      <h1>{memberId ? <>Aparições <em>documentadas.</em></> : <>Sala de <em>evidências.</em></>}</h1>
-      <p>{memberId ? 'Imagens associadas a este prontuário, conforme as marcações aprovadas no acervo.' : 'Fotografias e vídeos preservados como registros do grupo. Cada item conserva sua origem e seu estado de moderação.'}</p>
+      <h1>{memberId ? <>Aparições <em>documentadas.</em></> : collection === 'stickers' ? <>Acervo de <em>figurinhas.</em></> : <>Sala de <em>evidências.</em></>}</h1>
+      <p>{memberId ? 'Imagens associadas a este prontuário, conforme as marcações aprovadas no acervo.' : 'Fotos, vídeos e áudios preservados como provas. A autoria é vinculada automaticamente pelo remetente da mensagem.'}</p>
       <div className="masthead-meta"><span>ACERVO MODERADO</span><span>REGISTROS DE IMAGEM E VÍDEO</span>{isAdmin && <span>TRIAGEM ADMINISTRATIVA ATIVA</span>}</div>
     </div>
+    {!memberId && <div className="gallery-filters gallery-collections"><button className={collection==='evidence'?'active':''} onClick={()=>setCollection('evidence')}>PROVAS · IMAGENS, VÍDEOS E ÁUDIOS</button><button className={collection==='stickers'?'active':''} onClick={()=>setCollection('stickers')}>ACERVO DE FIGURINHAS</button></div>}
     {isAdmin && !memberId && <ArchiveImporter onImported={load} />}
     <div className="gallery-upload">
-      <div className="gallery-upload-head"><ImagePlus size={22}/><div><strong>Contribuir com o arquivo</strong><small>Até 250 MB por arquivo · formatos variados de fotos e vídeos · publicação após aprovação</small></div></div>
+      <div className="gallery-upload-head"><ImagePlus size={22}/><div><strong>Contribuir com o arquivo</strong><small>Até 250 MB por arquivo · envio manual de fotos e vídeos</small></div></div>
       <input type="file" accept="image/*,video/*,.heic,.heif,.avif,.tif,.tiff,.bmp,.svg,.jxl,.raw,.cr2,.cr3,.nef,.arw,.dng,.orf,.rw2,.raf,.pef,.srw,.mp4,.m4v,.mov,.qt,.webm,.mkv,.avi,.mpg,.mpeg,.mpe,.mpv,.m2v,.3gp,.3g2,.ogv,.ogg,.wmv,.asf,.flv,.f4v,.vob,.mts,.m2ts,.ts,.mxf,.rm,.rmvb,.divx,.hevc,.h264,.h265" multiple onChange={(e) => setFiles([...e.target.files || []])} disabled={busy}/>
       {files.length > 0 && <div className="gallery-file-list">{files.map((file) => <span key={file.name}>{file.name} · {formatBytes(file.size)}</span>)}</div>}
       <div className="gallery-upload-options">
@@ -278,9 +282,9 @@ export default function Gallery({ isAdmin, memberId = null }) {
         return <article className="gallery-card" key={asset.id}>
           {isAdmin && filter === 'pending' && <label className="gallery-select-card"><input type="checkbox" checked={selectedAssets.includes(asset.id)} onChange={() => setSelectedAssets((old) => toggleValue(old, asset.id))}/> SELECIONAR PARA LOTE</label>}
           <button type="button" className="gallery-media" onClick={() => setLightboxAsset(asset)} aria-label={`Ampliar ${asset.caption || asset.original_filename}`}>
-            {asset.media_kind === 'image' ? (isHeicAsset(asset) && !asset.thumbnail_path ? <HeicPreview src={asset.mediaUrl} alt={asset.caption || asset.original_filename}/> : <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/>) : asset.thumbnail_path ? <span className="gallery-video-thumb"><img src={asset.previewUrl} alt={asset.caption || asset.original_filename} loading="lazy"/><span><Film size={18}/> ASSISTIR VÍDEO</span></span> : <span className="gallery-video-thumb"><Film size={24}/><span>ASSISTIR VÍDEO</span></span>}
+            {asset.media_kind === 'image' || asset.media_kind === 'sticker' ? (isHeicAsset(asset) && !asset.thumbnail_path ? <HeicPreview src={asset.mediaUrl} alt={asset.caption || asset.original_filename}/> : <img src={asset.previewUrl || asset.mediaUrl} alt={asset.caption || asset.original_filename} loading="lazy"/>) : asset.media_kind === 'audio' ? <span className="gallery-video-thumb"><MessageSquare size={18}/> ÁUDIO · REPRODUZIR</span> : asset.thumbnail_path ? <span className="gallery-video-thumb"><img src={asset.previewUrl} alt={asset.caption || asset.original_filename} loading="lazy"/><span><Film size={18}/> ASSISTIR VÍDEO</span></span> : <span className="gallery-video-thumb"><Film size={24}/><span>ASSISTIR VÍDEO</span></span>}
           </button>
-          <div className="gallery-card-info"><div className="evidence-identification"><span>PROVA · {asset.id.slice(0,8).toUpperCase()}</span><b className={`evidence-state evidence-state-${asset.status}`}>{asset.status === 'approved' ? 'APROVADA' : asset.status === 'pending' ? 'EM ANÁLISE' : asset.status.toUpperCase()}</b></div><strong>{asset.caption || asset.original_filename}</strong><small>{asset.media_kind.toUpperCase()} · {formatBytes(asset.file_size_bytes)} · {new Date(asset.created_at).toLocaleDateString('pt-BR')}</small>
+          <div className="gallery-card-info"><div className="evidence-identification"><span>PROVA · {asset.id.slice(0,8).toUpperCase()}</span><b className={`evidence-state evidence-state-${asset.status}`}>{asset.status === 'approved' ? 'APROVADA' : asset.status === 'pending' ? 'EM ANÁLISE' : asset.status.toUpperCase()}</b></div><strong>{asset.caption || asset.original_filename}</strong><small>{asset.media_kind.toUpperCase()} · {formatBytes(asset.file_size_bytes)} · {new Date(asset.created_at).toLocaleDateString('pt-BR')}</small>{(asset.sender_member_id || asset.metadata?.sender_name) && <small className="evidence-author">ENVIADO POR: {memberNameById.get(asset.sender_member_id) || asset.metadata?.sender_name}</small>}
             {isAdmin && <div className="gallery-individual-tags"><b><Tags size={14}/> QUEM APARECE NESTA FOTO?</b><div className="gallery-member-checks">{members.map((m) => <label key={m.id}><input type="checkbox" checked={draft.includes(m.id)} onChange={() => setTagDrafts((old) => ({...old,[asset.id]:toggleValue(draft,m.id)}))}/>{m.display_name}</label>)}</div><button type="button" className="gallery-save-tags" disabled={busy || !draft.length} onClick={() => saveTags([asset.id],draft)}><Save size={14}/> SALVAR PARTICIPANTES</button></div>}
             {!isAdmin && asset.people.filter((p) => p.status === 'approved').length > 0 && <small>Participantes associados: {asset.people.filter((p) => p.status === 'approved').map((p) => members.find((m) => m.id === p.member_id)?.display_name).filter(Boolean).join(', ')}</small>}
             {isAdmin && filter==='pending' && <div className="gallery-moderation"><button type="button" onClick={()=>moderateMany('approved',[asset.id])}><CheckCircle2 size={15}/> APROVAR</button><button type="button" onClick={()=>moderateMany('rejected',[asset.id])}><XCircle size={15}/> REJEITAR</button></div>}
@@ -290,9 +294,9 @@ export default function Gallery({ isAdmin, memberId = null }) {
     {lightboxAsset && <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada" onMouseDown={(event) => { if (event.target === event.currentTarget) setLightboxAsset(null); }}>
       <button type="button" className="lightbox-close" onClick={() => setLightboxAsset(null)} aria-label="Fechar visualização">×</button>
       <div className="lightbox-content">
-        {lightboxAsset.media_kind === 'image'
+        {lightboxAsset.media_kind === 'image' || lightboxAsset.media_kind === 'sticker'
           ? (isHeicAsset(lightboxAsset) && !lightboxAsset.thumbnail_path ? <HeicPreview src={lightboxAsset.mediaUrl} alt={lightboxAsset.caption || lightboxAsset.original_filename}/> : <img src={lightboxAsset.previewUrl || lightboxAsset.mediaUrl} alt={lightboxAsset.caption || lightboxAsset.original_filename}/> )
-          : <video src={lightboxAsset.mediaUrl} controls autoPlay playsInline />}
+          : lightboxAsset.media_kind === 'audio' ? <audio src={lightboxAsset.mediaUrl} controls autoPlay /> : <video src={lightboxAsset.mediaUrl} controls autoPlay playsInline />}
         <p>{lightboxAsset.caption || lightboxAsset.original_filename}</p>
       </div>
     </div>}
