@@ -259,18 +259,29 @@ function Dashboard({ onSignOut, email, isAdmin }) {
   const [globalSearchLoading, setGlobalSearchLoading] = React.useState(false);
   const [globalSearchError, setGlobalSearchError] = React.useState('');
   const [globalSearchDone, setGlobalSearchDone] = React.useState(false);
+  const [globalFilters, setGlobalFilters] = React.useState({ group: 'all', member: 'all', type: 'all', from: '', to: '' });
+
   async function runGlobalSearch(event) {
     event?.preventDefault();
     const term = globalSearch.trim();
     if (term.length < 2) { setGlobalSearchError('Digite pelo menos 2 caracteres para pesquisar.'); setGlobalResults([]); setGlobalSearchDone(false); return; }
     setGlobalSearchLoading(true); setGlobalSearchError(''); setGlobalSearchDone(false);
     try {
-      const escaped = term.replace(/[\\%_]/g, (character) => `\\${character}`);
-      const { data: results, error } = await supabase.from('messages')
-        .select('id,body,sender_name_original,sent_at,message_type,member_id,chat_groups(name),members(display_name)')
-        .ilike('body', `%${escaped}%`)
+      let query = supabase.from('messages')
+        .select('id,body,sender_name_original,sent_at,message_type,member_id,group_id,chat_groups(name),members(display_name)')
+        .textSearch('body', term, { config: 'portuguese', type: 'websearch' })
         .order('sent_at', { ascending: false })
         .limit(100);
+      if (globalFilters.group !== 'all') query = query.eq('group_id', globalFilters.group);
+      if (globalFilters.member !== 'all') query = query.eq('member_id', globalFilters.member);
+      if (globalFilters.type !== 'all') query = query.eq('message_type', globalFilters.type);
+      if (globalFilters.from) query = query.gte('sent_at', new Date(`${globalFilters.from}T00:00:00`).toISOString());
+      if (globalFilters.to) {
+        const dayAfter = new Date(`${globalFilters.to}T00:00:00`);
+        dayAfter.setDate(dayAfter.getDate() + 1);
+        query = query.lt('sent_at', dayAfter.toISOString());
+      }
+      const { data: results, error } = await query;
       if (error) throw error;
       setGlobalResults(results || []);
       setGlobalSearchDone(true);
@@ -480,11 +491,19 @@ function Dashboard({ onSignOut, email, isAdmin }) {
 
         {activeArea === 'plantao' && <BreakingNews />}
         {activeArea === 'busca' && <section className="area-page page-enter global-search-page">
-          <div className="area-masthead dossier-masthead"><div className="masthead-sticker"><Search size={21}/><span>ÍNDICE<br/>GERAL</span></div><div className="eyebrow">SETOR 08 · PESQUISA DOCUMENTAL</div><h1>Procure nos <em>registros.</em></h1><p>Pesquise palavras e frases nas mensagens originais de todos os grupos importados. Os resultados são registros do acervo, não interpretações editoriais.</p><div className="masthead-meta"><span>{number(data.stats.messages)} MENSAGENS INDEXADAS</span><span>ATÉ 100 RESULTADOS POR BUSCA</span></div></div>
+          <div className="area-masthead dossier-masthead"><div className="masthead-sticker"><Search size={21}/><span>ÍNDICE<br/>GERAL</span></div><div className="eyebrow">SETOR 08 · PESQUISA DOCUMENTAL</div><h1>Procure nos <em>registros.</em></h1><p>Pesquise e cruze palavras, participantes, grupos, tipos de mensagem e períodos nas conversas originais.</p><div className="masthead-meta"><span>{number(data.stats.messages)} MENSAGENS INDEXADAS</span><span>ATÉ 100 RESULTADOS POR BUSCA</span></div></div>
           <form className="global-search-form" onSubmit={runGlobalSearch}>
             <label htmlFor="global-archive-search">TERMO OU TRECHO DA CONVERSA</label>
             <div className="global-search-control"><Search size={19}/><input id="global-archive-search" value={globalSearch} onChange={(event) => setGlobalSearch(event.target.value)} placeholder="Ex.: churrasco, Kwid, ranking, tô chegando..." autoComplete="off"/><button type="submit" disabled={globalSearchLoading}>{globalSearchLoading ? <LoaderCircle className="spin" size={17}/> : <Search size={17}/>} PESQUISAR</button></div>
-            <small>Busca textual no conteúdo das mensagens. Mínimo de 2 caracteres; resultados mais recentes primeiro.</small>
+            <div className="global-search-filters">
+              <label>GRUPO<select value={globalFilters.group} onChange={(event) => setGlobalFilters((current) => ({...current,group:event.target.value}))}><option value="all">Todos os grupos</option>{data.groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select></label>
+              <label>PARTICIPANTE<select value={globalFilters.member} onChange={(event) => setGlobalFilters((current) => ({...current,member:event.target.value}))}><option value="all">Todos os participantes</option>{data.dossiers.map((dossier) => <option key={dossier.member_id} value={dossier.member_id}>{dossier.members?.display_name || dossier.title.replace('Dossiê — ','')}</option>)}</select></label>
+              <label>TIPO<select value={globalFilters.type} onChange={(event) => setGlobalFilters((current) => ({...current,type:event.target.value}))}><option value="all">Todos os tipos</option><option value="text">Texto</option><option value="image">Imagem</option><option value="video">Vídeo</option><option value="audio">Áudio</option><option value="document">Documento</option><option value="sticker">Figurinha</option><option value="other">Outros</option><option value="system">Sistema</option></select></label>
+              <label>DE<input type="date" value={globalFilters.from} max={globalFilters.to || undefined} onChange={(event) => setGlobalFilters((current) => ({...current,from:event.target.value}))}/></label>
+              <label>ATÉ<input type="date" value={globalFilters.to} min={globalFilters.from || undefined} onChange={(event) => setGlobalFilters((current) => ({...current,to:event.target.value}))}/></label>
+              <button type="button" className="global-filter-reset" onClick={() => setGlobalFilters({group:'all',member:'all',type:'all',from:'',to:''})}>LIMPAR FILTROS</button>
+            </div>
+            <small>Busca textual indexada em português. Filtros combináveis por grupo, participante, tipo e período. Até 100 resultados.</small>
           </form>
           {globalSearchError && <div className="data-alert" role="alert"><strong>Pesquisa não concluída.</strong><span>{globalSearchError}</span></div>}
           {globalSearchLoading ? <div className="empty-state"><LoaderCircle className="spin" size={20}/> VARRINDO OS REGISTROS...</div> : globalSearchDone ? <><div className="section-heading"><div><div className="eyebrow">RESULTADO DA CONSULTA</div><h2>{number(globalResults.length)} ocorrências encontradas</h2></div><span className="coming">LIMITE · 100</span></div>{globalResults.length ? <div className="global-search-results">{globalResults.map((message,index) => {
